@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ApiError, api } from '../api/client';
+import { api, errorBody } from '../api/client';
 import type { ApiErrorBody, CompleteReport, QuickReport } from '../types';
 import { AnalysisProgress } from './AnalysisProgress';
 import { CompleteReportView } from './CompleteReportView';
@@ -14,7 +14,7 @@ const COMPLETE_STEPS = [
 ];
 
 function toError(e: unknown): ApiErrorBody {
-  return e instanceof ApiError ? e.body : { code: 'UNKNOWN', message: 'Error inesperado.', retryable: true };
+  return errorBody(e) ?? { code: 'UNKNOWN', message: 'Error inesperado.', retryable: true };
 }
 
 export function ReportOptions({ analysisId, onNewAnalysis }: { analysisId: string; onNewAnalysis: () => void }) {

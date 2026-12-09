@@ -10,7 +10,8 @@ export function CompleteReportView({ report }: { report: CompleteReport }) {
         <h3>Informe completo</h3>
         <div className="pdf-actions">
           <a className="btn btn-secondary" href={api.pdfUrl(report.analysisId)} target="_blank" rel="noopener noreferrer">Ver PDF</a>
-          <a className="btn btn-primary" href={api.pdfUrl(report.analysisId, true)}>Descargar PDF</a>
+          <a className="btn btn-primary" href={api.pdfUrl(report.analysisId, true)}
+            download={`VERDANT-AI-informe-${report.analysisId.slice(0, 8)}.pdf`}>Descargar PDF</a>
         </div>
       </header>
       <Notices notices={report.notices} />

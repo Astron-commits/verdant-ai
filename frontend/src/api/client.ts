@@ -3,7 +3,11 @@ import type {
   PlatformStatus, QuickReport, SpeciesOption,
 } from '../types';
 
+import { localApi, LocalError } from '../engine/localApi';
+
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '';
+/** Edición estática (GitHub Pages): todo el análisis se ejecuta en el navegador, sin servidor. */
+export const STATIC_MODE = import.meta.env.VITE_STATIC === 'true';
 
 export class ApiError extends Error {
   readonly body: ApiErrorBody;
@@ -46,7 +50,7 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 180_000)
   return res.json() as Promise<T>;
 }
 
-export const api = {
+const httpApi = {
   status: () => request<PlatformStatus>('/api/status', undefined, 15_000),
 
   analyze: (files: { file: File; slot: number }[], observation: Observation) => {
@@ -72,3 +76,10 @@ export const api = {
   speciesIndex: () => request<SpeciesOption[]>('/api/knowledge/species-index', undefined, 60_000),
   stats: () => request<Record<string, number>>('/api/knowledge/stats'),
 };
+
+export const api: typeof httpApi = STATIC_MODE ? localApi : httpApi;
+
+/** Error con cuerpo JSON uniforme, venga del servidor o del motor local. */
+export function errorBody(e: unknown): ApiErrorBody | null {
+  return e instanceof ApiError || e instanceof LocalError ? e.body : null;
+}

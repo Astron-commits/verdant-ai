@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ApiError, api } from './api/client';
+import { api, errorBody } from './api/client';
 import type { AnalysisResult, ApiErrorBody, Observation, PlatformStatus } from './types';
 import { Header, type View } from './components/Header';
 import { Hero } from './components/Hero';
@@ -45,7 +45,7 @@ export default function App() {
       setResult(r);
       setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     } catch (e) {
-      setError(e instanceof ApiError ? e.body : { code: 'UNKNOWN', message: 'Error inesperado.', retryable: true });
+      setError(errorBody(e) ?? { code: 'UNKNOWN', message: 'Error inesperado.', retryable: true });
     } finally {
       setBusy(false);
     }

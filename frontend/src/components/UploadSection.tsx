@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { STATIC_MODE } from '../api/client';
 import { validateImageFile } from '../lib/validation';
 import { compressIfNeeded } from '../lib/imageResize';
 import { EMPTY_OBSERVATION, type ApiErrorBody, type Observation, type PlatformStatus } from '../types';
@@ -80,11 +81,18 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
         <ObservationForm value={observation} disabled={busy} onChange={setObservation} />
 
         <div className="submit-row">
-          <p className="privacy-note">
-            🔒 Tus fotografías se usan únicamente para este análisis: se procesan en memoria, se eliminan los metadatos
-            (como la ubicación GPS) y no se guardan en el servidor. Solo la imagen principal se conserva en memoria
-            {status ? ` durante ${status.photoRetentionMinutes} minutos` : ' unos minutos'} para incluirla en tu informe PDF.
-          </p>
+          {STATIC_MODE ? (
+            <p className="privacy-note">
+              🔒 Tus fotografías no salen de tu dispositivo: se analizan dentro de tu navegador y no se envían a ningún
+              servidor. Se descartan al cerrar o recargar la página.
+            </p>
+          ) : (
+            <p className="privacy-note">
+              🔒 Tus fotografías se usan únicamente para este análisis: se procesan en memoria, se eliminan los metadatos
+              (como la ubicación GPS) y no se guardan en el servidor. Solo la imagen principal se conserva en memoria
+              {status ? ` durante ${status.photoRetentionMinutes} minutos` : ' unos minutos'} para incluirla en tu informe PDF.
+            </p>
+          )}
           {busy ? (
             <AnalysisProgress />
           ) : (
