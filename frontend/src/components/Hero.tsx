@@ -1,0 +1,25 @@
+import { HeroIllustration } from './HeroIllustration';
+
+export function Hero({ onAnalyze }: { onAnalyze: () => void }) {
+  return (
+    <section id="inicio" className="hero">
+      <div className="container hero-grid">
+        <div className="hero-copy">
+          <p className="eyebrow">Botánica · Inteligencia artificial · Conocimiento abierto</p>
+          <h1>Descubre la vida que hay en cada planta.</h1>
+          <p className="lead">
+            Identifica especies, comprende sus síntomas y descubre cómo cuidar mejor la naturaleza con ayuda de la
+            inteligencia artificial.
+          </p>
+          <div className="hero-actions">
+            <button className="btn btn-primary btn-lg" onClick={onAnalyze}>Analizar una planta</button>
+            <span className="hero-note">Hasta 3 fotografías · Informe rápido o completo en PDF</span>
+          </div>
+        </div>
+        <div className="hero-visual">
+          <HeroIllustration />
+        </div>
+      </div>
+    </section>
+  );
+}

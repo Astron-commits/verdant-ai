@@ -10,3 +10,4 @@ frontend/dist/
 *.log
 .idea/
 .vscode/
+backend/src/main/resources/static/

@@ -1,0 +1,17 @@
+# PostgreSQL para VERDANT AI (opcional: requiere Docker Desktop).
+# Uso: docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    container_name: verdant-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-verdant}
+      POSTGRES_USER: ${DB_USER:-verdant}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-verdant}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - verdant-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+volumes:
+  verdant-pgdata:
