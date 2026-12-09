@@ -58,7 +58,9 @@ PDF ──────────► pdf.ts             informe A4 de máximo 2
 | Archivo | Qué hace |
 |---|---|
 | `Header.tsx` / `Footer.tsx` | Menú superior y pie de página. |
-| `Hero.tsx`, `HeroIllustration.tsx`, `Logo.tsx` | Portada con el lema, la ilustración vectorial y el logotipo (hoja + lupa). |
+| `Hero.tsx`, `Logo.tsx` | Portada con el título, el botón «Analizar una planta», la foto de portada y el logotipo (hoja + lupa). |
+| `src/assets/portada-*.webp / .jpg` | Foto de portada (una estudiante fotografiando una rosa), optimizada en dos tamaños para que cargue rápido en móvil y en escritorio. |
+| `HeroIllustration.tsx` | Ilustración vectorial anterior de la portada; se conserva por si se quiere volver a usar. |
 | `UploadSection.tsx`, `UploadSlot.tsx` | Subida de las 3 fotos (planta completa, hojas, síntomas), con vista previa y validación. Contiene el botón **PLANTEAR**. |
 | `ObservationForm.tsx` | Observación guiada: especie (si se conoce), rasgos de la planta, síntomas, dónde aparecen y contexto. |
 | `AnalysisProgress.tsx` | Animación mientras se analiza. |

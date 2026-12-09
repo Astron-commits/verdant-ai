@@ -1,4 +1,7 @@
-import { HeroIllustration } from './HeroIllustration';
+import jpg480 from '../assets/portada-480.jpg';
+import jpg900 from '../assets/portada-900.jpg';
+import webp480 from '../assets/portada-480.webp';
+import webp900 from '../assets/portada-900.webp';
 
 export function Hero({ onAnalyze }: { onAnalyze: () => void }) {
   return (
@@ -17,7 +20,12 @@ export function Hero({ onAnalyze }: { onAnalyze: () => void }) {
           </div>
         </div>
         <div className="hero-visual">
-          <HeroIllustration />
+          <picture>
+            <source type="image/webp" srcSet={`${webp480} 480w, ${webp900} 900w`} sizes="(max-width: 960px) 92vw, 45vw" />
+            <img className="hero-photo" src={jpg900} srcSet={`${jpg480} 480w, ${jpg900} 900w`}
+              sizes="(max-width: 960px) 92vw, 45vw" width={900} height={1200} fetchPriority="high"
+              alt="Una estudiante fotografía una rosa con su tableta para identificarla y revisar su salud" />
+          </picture>
         </div>
       </div>
     </section>
