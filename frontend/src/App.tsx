@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, api } from './api/client';
-import type { AnalysisResult, ApiErrorBody, PlatformStatus } from './types';
+import type { AnalysisResult, ApiErrorBody, Observation, PlatformStatus } from './types';
 import { Header, type View } from './components/Header';
 import { Hero } from './components/Hero';
 import { UploadSection } from './components/UploadSection';
@@ -36,12 +36,12 @@ export default function App() {
     else setTimeout(() => scrollTo(anchor ?? 'inicio'), 30);
   };
 
-  const submit = async (files: { file: File; slot: number }[]) => {
+  const submit = async (files: { file: File; slot: number }[], observation: Observation) => {
     setBusy(true);
     setError(null);
     setResult(null);
     try {
-      const r = await api.analyze(files);
+      const r = await api.analyze(files, observation);
       setResult(r);
       setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     } catch (e) {

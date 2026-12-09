@@ -18,16 +18,15 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import ai.verdant.support.TestImages;
 
-/** Sin claves de IA: la app informa claramente y no inventa resultados. Además: base botánica y administración. */
+/** Estado del servicio, validación de archivos, base botánica, auditoría, administración y límites. */
 @SpringBootTest
 @AutoConfigureMockMvc
-class NoKeysAndAdminIT {
+class KnowledgeAndAdminIT {
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {
-        TestDb.sqlite(r, "nokeys");
-        r.add("verdant.ai.gemini.api-key", () -> "");
-        r.add("verdant.ai.deepseek.api-key", () -> "");
+        TestDb.sqlite(r, "knowledge");
+        r.add("verdant.security.analyses-per-day-per-ip", () -> "4");
         r.add("verdant.security.admin-token", () -> "secreto-de-prueba");
         r.add("verdant.security.analysis-requests-per-minute", () -> "3");
         r.add("verdant.search.gbif-enabled", () -> "false");
@@ -37,15 +36,32 @@ class NoKeysAndAdminIT {
     @Autowired MockMvc mvc;
 
     @Test
-    void sinClaveDeGeminiNoSeGeneranResultados() throws Exception {
+    void estadoIndicaAnalisisLocalSinDatosSensibles() throws Exception {
         mvc.perform(get("/api/status"))
-                .andExpect(jsonPath("$.analysisAvailable").value(false))
-                .andExpect(jsonPath("$.vision.configured").value(false));
-        mvc.perform(multipart("/api/analyses").file(new MockMultipartFile("images", "a.png", "image/png",
-                        TestImages.image("png", 400, 400))))
-                .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.code").value("AI_NOT_CONFIGURED"))
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("GEMINI_API_KEY")));
+                .andExpect(jsonPath("$.analysisAvailable").value(true))
+                .andExpect(jsonPath("$.analysisMode").value("LOCAL"))
+                .andExpect(jsonPath("$.adminToken").doesNotExist());
+        String body = mvc.perform(get("/api/status")).andReturn().getResponse().getContentAsString();
+        org.assertj.core.api.Assertions.assertThat(body).doesNotContain("secreto-de-prueba");
+    }
+
+    @Test
+    void catalogoDeObservacionYAuditoria() throws Exception {
+        mvc.perform(get("/api/knowledge/observation-catalog"))
+                .andExpect(jsonPath("$.traits.length()").value(10))
+                .andExpect(jsonPath("$.symptomGroups[0].items[0].code").value("manchas_concentricas"));
+        mvc.perform(get("/api/knowledge/species-index"))
+                .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(25)));
+        mvc.perform(get("/api/knowledge/audit"))
+                .andExpect(jsonPath("$.species").value(org.hamcrest.Matchers.greaterThanOrEqualTo(25)))
+                .andExpect(jsonPath("$.incomplete").isArray());
+    }
+
+    @Test
+    void escrituraPublicaNoPermitida() throws Exception {
+        mvc.perform(post("/api/knowledge/species").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().is4xxClientError());
+        mvc.perform(post("/api/admin/knowledge/sync-gbif")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -89,6 +105,21 @@ class NoKeysAndAdminIT {
                 .andExpect(jsonPath("$.skippedDuplicates").value(1))
                 .andExpect(jsonPath("$.errors.length()").value(1))
                 .andExpect(jsonPath("$.warnings[0]").value(org.hamcrest.Matchers.containsString("NOEXISTE")));
+    }
+
+    @Test
+    void limiteDiarioDeAnalisisPorIp() throws Exception {
+        MockMultipartFile f = new MockMultipartFile("images", "a.png", "image/png", "x".getBytes());
+        int last = 0;
+        for (int i = 0; i < 5; i++) {
+            final int n = i;
+            last = mvc.perform(multipart("/api/analyses").file(f).with(req -> {
+                req.setRemoteAddr("10.7.7.7");
+                return req;
+            })).andReturn().getResponse().getStatus();
+            if (n < 3) Thread.onSpinWait();
+        }
+        org.assertj.core.api.Assertions.assertThat(last).isEqualTo(429);
     }
 
     @Test

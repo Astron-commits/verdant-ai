@@ -23,24 +23,24 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import ai.verdant.support.FakeProviderServer;
+import ai.verdant.support.FakeSourcesServer;
 import ai.verdant.support.TestImages;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Flujo completo PLANTEAR -> informe rápido -> informe completo -> PDF, con Gemini,
- * DeepSeek, GBIF y POWO simulados por un servidor local (no se usan las APIs reales).
+ * Flujo completo PLANTEAR -> informe rápido -> informe completo -> PDF con el análisis
+ * local (sin IA). GBIF y POWO se simulan con un servidor local.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 class AnalysisFlowIT {
 
-    static FakeProviderServer fake;
+    static FakeSourcesServer fake;
 
     static {
         try {
-            fake = new FakeProviderServer();
+            fake = new FakeSourcesServer();
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
@@ -49,12 +49,10 @@ class AnalysisFlowIT {
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry r) {
         TestDb.sqlite(r, "flow");
-        r.add("verdant.ai.gemini.api-key", () -> "test-gemini-key");
-        r.add("verdant.ai.gemini.base-url", () -> fake.baseUrl() + "/v1beta");
-        r.add("verdant.ai.deepseek.api-key", () -> "test-deepseek-key");
-        r.add("verdant.ai.deepseek.base-url", () -> fake.baseUrl());
         r.add("verdant.search.gbif-base-url", () -> fake.baseUrl() + "/gbif");
         r.add("verdant.search.powo-base-url", () -> fake.baseUrl() + "/powo");
+        r.add("verdant.security.analyses-per-day-per-ip", () -> "100");
+        r.add("verdant.security.analysis-requests-per-minute", () -> "100");
     }
 
     @AfterAll
@@ -65,73 +63,66 @@ class AnalysisFlowIT {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
 
-    private MockMultipartFile img(String name, String format, int size) {
-        return new MockMultipartFile("images", name, "image/" + format, TestImages.image(format, size, size));
+    static final String TOMATO_OBSERVATION = """
+            {"traits": {"habit": "hierba", "leafType": "compuesta", "leafMargin": "dentado",
+                        "aroma": "si", "flowerColor": "amarilla", "fruit": "baya"},
+             "symptoms": ["manchas_concentricas"], "locations": ["hojas_inferiores"],
+             "context": ["exterior"], "extent": "varias", "noSymptoms": false,
+             "codigoInventado": "ignorado"}
+            """;
+
+    private MockMultipartFile file(String name, byte[] bytes) {
+        return new MockMultipartFile("images", name, "image/jpeg", bytes);
     }
 
     @Test
-    void flujoCompletoConProveedoresSimulados() throws Exception {
+    void flujoCompletoConBaseLocal() throws Exception {
         MvcResult res = mvc.perform(multipart("/api/analyses")
-                        .file(img("general.jpg", "jpg", 640)).file(img("sintomas.png", "png", 500))
-                        .param("slots", "1").param("slots", "3"))
+                        .file(file("general.jpg", TestImages.leaf(900, 700, false, 0)))
+                        .file(file("sintomas.jpg", TestImages.leaf(900, 700, false, 25)))
+                        .param("slots", "1").param("slots", "3")
+                        .param("observation", TOMATO_OBSERVATION))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
-                .andExpect(jsonPath("$.demo").value(false))
-                .andExpect(jsonPath("$.identification.ambiguous").value(true))
-                .andExpect(jsonPath("$.message").value("Estas son las especies más compatibles con las fotografías."))
-                .andExpect(jsonPath("$.identification.candidates.length()").value(2))
-                .andExpect(jsonPath("$.identification.candidates[0].inKnowledgeBase").value(true))
-                .andExpect(jsonPath("$.causes[0].name").value("Mancha negra del rosal"))
-                .andExpect(jsonPath("$.causes[0].status").value("HIPOTESIS"))
+                .andExpect(jsonPath("$.identification.status").value("PROBABLE"))
+                .andExpect(jsonPath("$.identification.candidates[0].scientificName").value("Solanum lycopersicum"))
+                .andExpect(jsonPath("$.identification.candidates[0].conflicts.length()").value(0))
+                .andExpect(jsonPath("$.causes[0].name").value("Tizón temprano (alternariosis)"))
+                .andExpect(jsonPath("$.causes[0].status").value("SOSPECHADA"))
+                .andExpect(jsonPath("$.health.status").value("ATENCION"))
+                .andExpect(jsonPath("$.symptoms[0].origin").value("REPORTADO"))
+                .andExpect(jsonPath("$.symptoms[?(@.origin=='INDICIO_IMAGEN')]").exists())
+                .andExpect(jsonPath("$.imageAnalysis.length()").value(2))
+                .andExpect(jsonPath("$.imageAnalysis[1].indicators[0].code").value("ZONAS_OSCURAS"))
+                .andExpect(jsonPath("$.method.identificacion").exists())
                 .andReturn();
-        JsonNode result = mapper.readTree(res.getResponse().getContentAsString());
+        String body = res.getResponse().getContentAsString();
+        assertThat(body).doesNotContain("CONFIRMADO").doesNotContainIgnoringCase("gemini")
+                .doesNotContainIgnoringCase("deepseek");
+        JsonNode result = mapper.readTree(body);
         String id = result.path("analysisId").asString();
+        // Las recomendaciones proceden de las fichas de la base local.
+        assertThat(result.path("mainRecommendation").asString()).contains("tizón temprano");
+        assertThat(result.path("sources").toString()).contains("BASE_LOCAL");
 
-        // Solicitud a Gemini: clave en cabecera (no en URL), imágenes en línea y modelo configurable.
-        FakeProviderServer.Recorded gemini = fake.requests.stream()
-                .filter(r -> r.path().contains(":generateContent")).findFirst().orElseThrow();
-        assertThat(gemini.apiKeyHeader()).isEqualTo("test-gemini-key");
-        assertThat(gemini.query()).isNull();
-        assertThat(gemini.path()).isEqualTo("/v1beta/models/gemini-3.8-flash:generateContent");
-        assertThat(gemini.body()).contains("inline_data").contains("Zona con síntomas o anomalías");
-
-        // Mismas fotografías: se reutiliza la caché y no se vuelve a llamar a Gemini.
-        long before = fake.requests.stream().filter(r -> r.path().contains(":generateContent")).count();
-        mvc.perform(multipart("/api/analyses")
-                        .file(img("general.jpg", "jpg", 640)).file(img("sintomas.png", "png", 500))
-                        .param("slots", "1").param("slots", "3"))
-                .andExpect(status().isOk());
-        assertThat(fake.requests.stream().filter(r -> r.path().contains(":generateContent")).count()).isEqualTo(before);
-
-        // Informe rápido con DeepSeek simulado.
         MvcResult quick = mvc.perform(post("/api/analyses/" + id + "/quick-report"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.reasoningProvider").value("DeepSeek (deepseek-flash)"))
-                .andExpect(jsonPath("$.causes[0].name").value("Mancha negra del rosal"))
+                .andExpect(jsonPath("$.identificationStatus").value("PROBABLE"))
+                .andExpect(jsonPath("$.causes[0].name").value("Tizón temprano (alternariosis)"))
                 .andReturn();
-        String quickBody = quick.getResponse().getContentAsString();
-        // Nunca se presenta una causa como confirmada aunque el modelo lo diga.
-        assertThat(quickBody).doesNotContain("CONFIRMADO");
-        FakeProviderServer.Recorded ds = fake.requests.stream()
-                .filter(r -> r.path().endsWith("/chat/completions")).findFirst().orElseThrow();
-        assertThat(ds.authHeader()).isEqualTo("Bearer test-deepseek-key");
-        assertThat(ds.body()).contains("\"json_object\"").doesNotContain("inline_data");
+        assertThat(quick.getResponse().getContentAsString()).contains("sin inteligencia artificial");
 
-        // Informe completo: consulta GBIF y POWO (simulados) y descarta citas inventadas (S99).
         MvcResult complete = mvc.perform(post("/api/analyses/" + id + "/complete-report"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.reasoningProvider").value("DeepSeek (deepseek-v4-pro)"))
                 .andExpect(jsonPath("$.externalSources[?(@.sourceCode=='GBIF')].ok").value(true))
                 .andExpect(jsonPath("$.externalSources[?(@.sourceCode=='POWO')].ok").value(true))
+                .andExpect(jsonPath("$.differential[0].status").value("SOSPECHADA"))
                 .andReturn();
         JsonNode c = mapper.readTree(complete.getResponse().getContentAsString());
-        assertThat(c.path("differential").get(0).path("status").asString()).isEqualTo("HIPOTESIS");
-        assertThat(c.toString()).doesNotContain("S99");
+        assertThat(c.path("treatments").size()).isGreaterThan(0);
         assertThat(c.path("bibliography").toString()).contains("\"kind\":\"API\"")
-                .contains("https://www.gbif.org/species/1000001")
-                .contains("https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:test-0001");
+                .contains("https://www.gbif.org/species/2930137");
 
-        // PDF: visualizable (inline) y descargable (attachment), máximo dos páginas A4.
         MvcResult pdf = mvc.perform(get("/api/analyses/" + id + "/report.pdf"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/pdf"))
@@ -145,16 +136,60 @@ class AnalysisFlowIT {
     }
 
     @Test
-    void errorDelProveedorSeInformaYPermiteReintentar() throws Exception {
-        fake.geminiStatus = 429;
-        try {
-            mvc.perform(multipart("/api/analyses").file(img("otra.png", "png", 420)))
-                    .andExpect(status().isTooManyRequests())
-                    .andExpect(jsonPath("$.retryable").value(true))
-                    .andExpect(jsonPath("$.provider").value("Gemini"));
-        } finally {
-            fake.geminiStatus = 200;
-        }
+    void sinObservacionNoSeIdentificaNiSeInventaDiagnostico() throws Exception {
+        MvcResult res = mvc.perform(multipart("/api/analyses").file(file("hoja.jpg", TestImages.leaf(800, 600, false, 0))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.identification.status").value("INSUFICIENTE"))
+                .andExpect(jsonPath("$.identification.candidates.length()").value(0))
+                .andExpect(jsonPath("$.causes.length()").value(0))
+                .andExpect(jsonPath("$.health.status").value("INDETERMINADO"))
+                .andReturn();
+        String id = mapper.readTree(res.getResponse().getContentAsString()).path("analysisId").asString();
+        // Los informes funcionan aunque no haya especie identificada.
+        mvc.perform(post("/api/analyses/" + id + "/quick-report")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.identification").value(org.hamcrest.Matchers.containsString("no identificada")));
+        mvc.perform(post("/api/analyses/" + id + "/complete-report")).andExpect(status().isOk());
+        mvc.perform(get("/api/analyses/" + id + "/report.pdf")).andExpect(status().isOk());
+    }
+
+    @Test
+    void plantaSanaDeclaradaYConfirmada() throws Exception {
+        String obs = """
+                {"declaredSpeciesId": %d, "traits": {"habit": "roseta", "leafTexture": "carnosa", "spines": "si"},
+                 "noSymptoms": true}
+                """.formatted(speciesId("Aloe vera"));
+        mvc.perform(multipart("/api/analyses").file(file("aloe.jpg", TestImages.leaf(800, 600, false, 0)))
+                        .param("observation", obs))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.identification.status").value("CONFIRMADA"))
+                .andExpect(jsonPath("$.identification.candidates[0].declared").value(true))
+                .andExpect(jsonPath("$.health.status").value("BUENA"))
+                .andExpect(jsonPath("$.causes.length()").value(0));
+    }
+
+    @Test
+    void fotoSinVegetacionPideNuevasFotos() throws Exception {
+        mvc.perform(multipart("/api/analyses").file(file("pared.jpg", TestImages.gray(600, 600)))
+                        .param("observation", TOMATO_OBSERVATION))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("NEEDS_MORE_PHOTOS"))
+                .andExpect(jsonPath("$.requestedPhotos.length()").value(org.hamcrest.Matchers.greaterThan(0)));
+    }
+
+    @Test
+    void observacionParcialSeAcepta() throws Exception {
+        mvc.perform(multipart("/api/analyses").file(file("hoja.jpg", TestImages.leaf(600, 600, false, 0)))
+                        .param("observation", "{\"traits\": {\"flowerColor\": \"naranja\"}}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.identification.status").value("INCIERTA"));
+    }
+
+    @Test
+    void observacionInvalidaSeRechaza() throws Exception {
+        mvc.perform(multipart("/api/analyses").file(file("hoja.jpg", TestImages.leaf(600, 600, false, 0)))
+                        .param("observation", "{no es json"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -162,5 +197,13 @@ class AnalysisFlowIT {
         mvc.perform(post("/api/analyses/00000000-0000-0000-0000-000000000000/quick-report"))
                 .andExpect(status().isNotFound());
         mvc.perform(post("/api/analyses/../../etc/quick-report")).andExpect(status().is4xxClientError());
+    }
+
+    private long speciesId(String scientificName) throws Exception {
+        String json = mvc.perform(get("/api/knowledge/species-index")).andReturn().getResponse().getContentAsString();
+        for (JsonNode n : mapper.readTree(json)) {
+            if (n.path("scientificName").asString().equals(scientificName)) return n.path("id").asLong();
+        }
+        throw new AssertionError("especie no encontrada: " + scientificName);
     }
 }

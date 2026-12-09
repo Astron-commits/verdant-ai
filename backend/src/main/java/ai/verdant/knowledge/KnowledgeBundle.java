@@ -2,6 +2,7 @@ package ai.verdant.knowledge;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -21,7 +22,7 @@ public record KnowledgeBundle(List<SourceEntry> sources, List<SpeciesEntry> spec
     public record SpeciesEntry(String scientificName, String commonName, String otherCommonNames, String family,
                                String genus, String description, String morphology, String leaves,
                                String flowersFruits, String distribution, String growingConditions,
-                               List<String> sources) { }
+                               List<String> sources, Map<String, List<String>> traits) { }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DiseaseEntry(String name, String type, String causalAgent, String symptoms, String keywords,

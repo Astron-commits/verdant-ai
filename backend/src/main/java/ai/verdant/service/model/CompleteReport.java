@@ -5,11 +5,10 @@ import java.util.List;
 
 import ai.verdant.search.SourceStatus;
 
-/** Informe completo: investigación con varias fuentes y diagnóstico diferencial. */
+/** Informe completo: base local + fuentes especializadas y diagnóstico diferencial. */
 public record CompleteReport(
         String analysisId,
         Instant generatedAt,
-        boolean demo,
         AnalysisResult.Identification identification,
         String speciesCharacteristics,
         AnalysisResult.Health health,
@@ -24,7 +23,7 @@ public record CompleteReport(
         List<SourceRef> bibliography,
         List<SourceStatus> externalSources,
         List<String> notices,
-        String reasoningProvider) {
+        String method) {
 
     public record Differential(String name, String type, String typeLabel, String causalAgent, String likelihood,
                                String status, String evidenceFor, String evidenceAgainst,

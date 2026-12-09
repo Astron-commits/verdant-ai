@@ -1,0 +1,26 @@
+# Blueprint de Render para VERDANT AI (plan gratuito).
+# La base de datos es PostgreSQL en Neon (gratuita y sin caducidad): pega su cadena de conexión
+# en DATABASE_URL cuando Render la pida. No se guarda ninguna clave en este archivo.
+services:
+  - type: web
+    name: verdant-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_PROFILE
+        value: postgres
+      - key: FORWARD_HEADERS_STRATEGY
+        value: framework
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: VERDANT_ADMIN_TOKEN
+        generateValue: true
+      - key: RATE_LIMIT_ANALYSES_PER_DAY
+        value: "30"
+      - key: ANALYSIS_MAX_PER_DAY
+        value: "400"

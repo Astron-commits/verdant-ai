@@ -2,9 +2,9 @@
 
 > «El conocimiento es libre. La naturaleza nos une.»
 
-VERDANT AI es una plataforma web que ayuda a cualquier persona a **identificar plantas**, **evaluar su estado de salud** y **conocer posibles enfermedades, causas y soluciones**. Combina inteligencia artificial (Gemini para el análisis visual y DeepSeek para la investigación y el razonamiento), una **base de conocimiento botánica local** con fuentes registradas y **búsqueda en fuentes especializadas** (GBIF y Plants of the World Online).
+VERDANT AI es una plataforma web que ayuda a cualquier persona a **identificar plantas**, **evaluar su estado de salud** y **conocer posibles enfermedades, causas y soluciones**. Desde la versión 2.0 **no usa servicios de inteligencia artificial** (se retiraron Gemini y DeepSeek): combina un **análisis local de las fotografías** (luz, color y nitidez), una **observación guiada** que rellena el usuario y una **base de conocimiento botánica** con fuentes registradas, además de **consultas a fuentes especializadas** (GBIF y Plants of the World Online) en el informe completo.
 
-Principios del proyecto: no inventar resultados, mostrar niveles de confianza, diferenciar hipótesis de conclusiones y citar solo las fuentes realmente utilizadas.
+Principios del proyecto: no inventar resultados, distinguir claramente lo confirmado de lo probable o incierto, separar los síntomas indicados de los indicios calculados en la imagen y citar solo las fuentes realmente utilizadas.
 
 ---
 
@@ -14,7 +14,7 @@ Principios del proyecto: no inventar resultados, mostrar niveles de confianza, d
 |---|---|
 | Backend | Java 17+ (probado con Java 21), Spring Boot 4.1, Spring Web MVC, Spring Data JPA, Bean Validation, Caffeine (caché) |
 | Base de datos | PostgreSQL 16 (principal) · SQLite (alternativa sin instalación) |
-| IA | API oficial de Gemini (REST `generateContent`) · API oficial de DeepSeek (`/chat/completions`, compatible con OpenAI) |
+| Análisis | Local y determinista, en Java: rasgos de imagen (HSV, laplaciano), clave de rasgos morfológicos y búsqueda de síntomas en la base local |
 | Fuentes externas | GBIF API v1 (concordancia taxonómica) · POWO (búsqueda de taxones) |
 | PDF | OpenPDF 3.0 (licencia LGPL 2.1 / MPL 2.0, apta para uso comercial y libre) |
 | Imágenes | Java ImageIO + TwelveMonkeys (lectura de WEBP, licencia BSD-3) |
@@ -28,11 +28,11 @@ verdant-ai/
 ├── backend/                         API REST en Java (Spring Boot)
 │   ├── pom.xml, mvnw, mvnw.cmd      Maven Wrapper (no hace falta instalar Maven)
 │   └── src/main/java/ai/verdant/
-│       ├── ai/                      Servicios de IA: interfaces VisionAnalyzer y ReasoningEngine,
-│       │                            GeminiVisionAnalyzer, DeepSeekReasoningEngine, Prompts
+│       ├── analysis/                Análisis local: ImageFeatureExtractor (color, luz, nitidez),
+│       │                            ObservationCatalog, SpeciesKeyMatcher (clave de rasgos)
 │       ├── search/                  Búsqueda especializada: GbifClient, PowoClient, ExternalSearchService
 │       ├── knowledge/               Base de conocimiento: recuperación, importación, semilla, sincronización GBIF
-│       ├── service/                 AnalysisCoordinator (sistema de coordinación) y ResultAssembler
+│       ├── service/                 AnalysisCoordinator, LocalAnalysisEngine y ResultAssembler
 │       ├── pdf/                     ReportPdfGenerator y LogoPainter (OpenPDF)
 │       ├── image/                   Validación y normalización de imágenes
 │       ├── domain/, repository/     Entidades JPA y repositorios
@@ -40,12 +40,14 @@ verdant-ai/
 │       └── config/                  Configuración, caché, CORS, límite de solicitudes, token de administración
 │   └── src/main/resources/
 │       ├── application.yml          Configuración (lee variables de entorno / .env)
-│       └── knowledge/*.json         Base de conocimiento inicial (fuentes, especies, enfermedades, plagas)
+│       ├── knowledge/*.json         Base de conocimiento inicial (fuentes, especies con rasgos, enfermedades, plagas)
+│       └── catalog/observation-catalog.json  Rasgos y síntomas de la observación guiada
 ├── frontend/                        Interfaz web (React + TypeScript)
 │   └── src/components/              Header, Hero, UploadSection, Results, ReportOptions, KnowledgeBase…
 ├── database/                        Script de creación y esquema PostgreSQL de referencia
 ├── docs/                            Informe técnico (PDF) e informe de desarrollo
 ├── scripts/                         Scripts de instalación, arranque y construcción (Windows y Linux)
+├── Dockerfile, render.yaml          Publicación en la nube (Render + PostgreSQL en Neon)
 ├── docker-compose.yml               PostgreSQL opcional con Docker
 └── .env.example                     Plantilla de variables de entorno
 ```
@@ -65,7 +67,7 @@ verdant-ai/
 ```bat
 cd D:\verdant-ai
 copy .env.example .env
-notepad .env          REM rellena las claves y la base de datos
+notepad .env          REM datos de la base de datos (no hace falta ninguna clave de API)
 scripts\windows\1-instalar.bat
 ```
 
@@ -103,51 +105,50 @@ java -jar backend\target\verdant-ai.jar
 
 Abre <http://localhost:8080>. (En Linux/macOS: `scripts/build-single.sh`.)
 
-## 6. Configuración de las APIs
+## 6. Cómo funciona el análisis (sin inteligencia artificial)
 
-Edita `.env` (nunca lo subas a un repositorio; las claves solo viven en el servidor y nunca llegan al navegador):
+1. **Fotografías** (1 a 3): se validan por firma de bytes, se reducen a 1280 px y se recodifican a JPEG sin metadatos. `ImageFeatureExtractor` clasifica los píxeles por tono, saturación y brillo y calcula: porcentaje de vegetación, de tonos amarillos dentro de la planta, de zonas marrones o blanquecinas rodeadas de verde, número de manchas aisladas, luminosidad y nitidez (varianza del laplaciano). Si ninguna foto es utilizable (muy oscura o sin vegetación) se piden fotos nuevas. Los resultados se muestran como **indicios sin confirmar**: no identifican especies ni enfermedades.
+2. **Observación guiada**: el usuario puede indicar la especie (lista de la base local), describir rasgos (porte, tipo, forma, borde y textura de la hoja, aroma, espinas, látex, color de la flor, tipo de fruto) y marcar síntomas, su ubicación, extensión y condiciones recientes.
+3. **Identificación** (`SpeciesKeyMatcher`): los rasgos se comparan con los rasgos registrados en cada ficha. Estados:
+   - **Confirmada por información suficiente**: el usuario indicó la especie y al menos 2 rasgos coinciden con su ficha sin contradicciones.
+   - **Probable**: sin especie indicada, al menos 4 rasgos coinciden con una única especie sin contradicciones y con ventaja clara; o especie indicada sin contradicciones pero con menos de 2 rasgos.
+   - **Incierta**: varias especies compatibles, o la especie indicada contradice rasgos de su ficha (se muestran las contradicciones).
+   - **Información insuficiente**: sin especie ni rasgos, o ningún rasgo coincide con la base local.
+4. **Salud y causas**: los síntomas marcados usan exactamente las palabras clave de las fichas de enfermedades y plagas, así que se buscan coincidencias en la base local, priorizando los problemas registrados para la especie identificada. Cada causa es **sospechada** (3 o más términos coincidentes y la especie figura como hospedante, o el problema es general) o **hipótesis**, con lo que falta comprobar. El estado de salud se deriva de la gravedad registrada de los síntomas, su extensión y si hay un problema transmisible sospechado. Nunca se da un diagnóstico por confirmado.
+5. **Recomendaciones y fuentes**: proceden de los campos de tratamiento, prevención y cultivo de las fichas utilizadas, con sus fuentes. El informe completo añade GBIF y POWO.
 
-| Variable | Para qué | Dónde se obtiene |
-|---|---|---|
-| `GEMINI_API_KEY` | Análisis visual de las fotografías (**obligatoria** para analizar) | [Google AI Studio](https://aistudio.google.com/apikey) |
-| `GEMINI_MODEL` | Modelo con soporte de imágenes (por defecto `gemini-3.8-flash`) | [Lista de modelos](https://ai.google.dev/gemini-api/docs/models) |
-| `DEEPSEEK_API_KEY` | Razonamiento, diagnóstico diferencial y recomendaciones (opcional pero recomendada) | [Plataforma DeepSeek](https://platform.deepseek.com/api_keys) |
-| `DEEPSEEK_QUICK_MODEL` / `DEEPSEEK_COMPLETE_MODEL` | Modelos para cada informe (por defecto `deepseek-flash` / `deepseek-v4-pro`) | [Documentación DeepSeek](https://api-docs.deepseek.com/) |
-
-GBIF y POWO **no requieren clave**. Comportamiento sin claves:
-
-- Sin `GEMINI_API_KEY`: la web muestra un aviso y el botón PLANTEAR responde con un mensaje claro. **No se generan resultados inventados.**
-- Sin `DEEPSEEK_API_KEY`: el análisis funciona, pero las causas y el diagnóstico diferencial se ordenan solo por coincidencia con la base local, y la interfaz y el PDF lo indican.
-- `VERDANT_DEMO_MODE=true`: permite recorrer toda la aplicación sin claves usando una observación visual **de ejemplo**, señalada en la web y en el PDF. Úsalo solo para probar la interfaz.
-
-**Cambiar de proveedor o modelo:** los modelos se cambian en `.env` sin recompilar. `DEEPSEEK_BASE_URL` acepta cualquier API compatible con OpenAI. Para otro proveedor de visión, implementa la interfaz `VisionAnalyzer` (o `ReasoningEngine`) como un nuevo `@Component`.
+**Para un análisis visual real** (reconocer especies o enfermedades directamente en la foto) haría falta un modelo de visión entrenado con imágenes etiquetadas: por ejemplo, un clasificador de especies (Pl@ntNet API, iNaturalist) y un modelo de enfermedades entrenado con conjuntos como PlantVillage, servido con ONNX Runtime o TensorFlow Serving. VERDANT está preparado para incorporarlo como una etapa más que proponga candidatos, que después se contrastarían con la base local.
 
 ## 7. Uso
 
 1. Pulsa **Analizar una planta** o ve a **Identificar planta**.
 2. Sube de 1 a 3 fotografías (vista general, hojas o flores de cerca, zona con síntomas). Puedes arrastrar y soltar, sustituir o eliminar cada una.
-3. Pulsa **PLANTEAR**. Verás las tarjetas: Identificación, Estado de salud, Síntomas, Posibles causas, Recomendaciones y Fuentes, además del resumen «Estado de salud de tu planta».
-4. Elige **INFORME RÁPIDO** (en la página) o **INFORME COMPLETO** (consulta GBIF y POWO, diagnóstico diferencial y PDF de máximo 2 páginas A4 para ver o descargar).
-5. En **Base botánica** puedes consultar especies, enfermedades, plagas y fuentes.
+3. Responde a la **observación guiada** (especie si la conoces, rasgos de la planta y síntomas). Todo es opcional, pero sin especie ni rasgos no habrá identificación.
+4. Pulsa **PLANTEAR**. Verás las tarjetas: Identificación, Estado de salud, Síntomas, Posibles causas, Recomendaciones y Fuentes, además del resumen «Estado de salud de tu planta».
+5. Elige **INFORME RÁPIDO** (en la página) o **INFORME COMPLETO** (consulta GBIF y POWO, diagnóstico diferencial y PDF de máximo 2 páginas A4 para ver o descargar).
+6. En **Base botánica** puedes consultar especies, enfermedades, plagas y fuentes.
 
 ## 8. API REST (resumen)
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/status` | Estado de configuración (sin revelar claves) |
-| POST | `/api/analyses` | PLANTEAR: multipart `images` (1–3) y `slots` (1–3) |
+| GET | `/api/status` | Estado del servicio y modo de análisis |
+| POST | `/api/analyses` | PLANTEAR: multipart `images` (1–3), `slots` (1–3) y `observation` (JSON) |
 | GET | `/api/analyses/{id}` | Resultado del análisis |
 | POST | `/api/analyses/{id}/quick-report` | Informe rápido |
 | POST | `/api/analyses/{id}/complete-report` | Informe completo |
 | GET | `/api/analyses/{id}/report.pdf[?download=true]` | PDF del informe completo |
 | GET | `/api/knowledge/{species,diseases,pests}?q=&page=` | Consulta de la base botánica |
 | GET | `/api/knowledge/sources`, `/api/knowledge/stats` | Fuentes registradas y estadísticas |
+| GET | `/api/knowledge/observation-catalog`, `/api/knowledge/species-index` | Catálogo de la observación guiada y lista de especies |
+| GET | `/api/knowledge/audit` | Registros incompletos de la base y qué les falta |
 | POST | `/api/admin/knowledge/import?overwrite=false` | Importar registros (cabecera `X-Admin-Token`) |
 | POST | `/api/admin/knowledge/sync-gbif` | Verificar taxonomía con GBIF (cabecera `X-Admin-Token`) |
 
 ## 9. Ampliar la base de conocimiento
 
-- **Manual (archivos):** añade registros a `backend/src/main/resources/knowledge/*.json` (o un archivo nuevo `05-*.json`). Al arrancar se importan los nuevos y se omiten los duplicados.
+- **Rasgos de identificación:** cada especie de `02-species.json` tiene un objeto `traits` con los códigos del catálogo (`catalog/observation-catalog.json`). Una especie sin rasgos se puede consultar, pero no aparecerá en la clave de identificación (la auditoría lo indica).
+- **Manual (archivos):** añade registros a `backend/src/main/resources/knowledge/*.json` (o un archivo nuevo `05-*.json`). Al arrancar se importan los nuevos y se omiten los duplicados; si un registro existente no tenía rasgos, se le añaden sin sobrescribir nada más.
 - **Manual (API):** `POST /api/admin/knowledge/import` con el mismo formato JSON; responde con creados, actualizados, duplicados, errores y avisos.
 - **Programada:** `KNOWLEDGE_SCHEDULED_SYNC=true` verifica semanalmente la taxonomía con GBIF (1 petición/segundo, lote limitado), guardando la clave GBIF y una nota de verificación.
 
@@ -160,7 +161,7 @@ cd backend  && mvnw.cmd test
 cd frontend && npm test && npm run typecheck
 ```
 
-Las pruebas del backend usan SQLite temporal y un servidor local que **simula** Gemini, DeepSeek, GBIF y POWO (no consumen las APIs reales).
+Las pruebas del backend (40) usan SQLite temporal, imágenes sintéticas y un servidor local que **simula** GBIF y POWO (no consumen las APIs reales).
 
 ## 11. Solución de errores frecuentes
 
@@ -170,9 +171,9 @@ Las pruebas del backend usan SQLite temporal y un servidor local que **simula** 
 | `Connection to localhost:5432 refused` | PostgreSQL no está en marcha o los datos de `.env` no coinciden. Alternativa: `DB_PROFILE=sqlite`. |
 | `password authentication failed for user "verdant"` | La contraseña de `DB_PASSWORD` no coincide con la del usuario creado. |
 | La web dice «No se pudo contactar con el backend» | Inicia el backend (puerto 8080) antes que el frontend. Revisa `VITE_BACKEND_URL`. |
-| «falta configurar GEMINI_API_KEY» | Añade la clave en `.env` y reinicia el backend. |
-| «El modelo de Gemini '…' no existe» | Cambia `GEMINI_MODEL` por un modelo vigente con soporte de imágenes. |
-| «DeepSeek rechazó la clave» / «sin saldo» | Revisa `DEEPSEEK_API_KEY` y el saldo de tu cuenta. |
+| «Especie no identificada» | Indica la especie o describe al menos 4 rasgos en la observación guiada. |
+| «Necesitamos otra fotografía» | Las fotos están muy oscuras o no muestran vegetación: repítelas con luz natural. |
+| La web pública tarda en abrir | El plan gratuito de Render duerme tras 15 min sin visitas; la primera visita tarda alrededor de un minuto. |
 | GBIF/POWO «No respondió» | Sin internet, cortafuegos o proxy corporativo. El informe se genera igualmente con la base local. |
 | `Port 8080 was already in use` | Cambia `BACKEND_PORT` (y `VITE_BACKEND_URL`). |
 | Error 413 o «supera el tamaño máximo» | Reduce la imagen o sube `UPLOAD_MAX_FILE_MB`. |
@@ -180,8 +181,15 @@ Las pruebas del backend usan SQLite temporal y un servidor local que **simula** 
 
 ## 12. Seguridad y privacidad
 
-Claves solo en el servidor; validación de imágenes por firma de bytes; límite de tamaño y resolución; recodificación a JPEG que elimina metadatos EXIF/GPS; fotos solo en memoria (la principal, 30 min para el PDF); sin datos personales; límite de solicitudes por IP; rutas de administración con token; CORS restringido; el usuario no puede escribir instrucciones a la IA y los prompts ordenan ignorar texto incrustado en imágenes o evidencias; las citas inventadas por el modelo se descartan.
+Sin claves de API; validación de imágenes por firma de bytes; límite de tamaño y resolución; recodificación a JPEG que elimina metadatos EXIF/GPS; fotos solo en memoria (la principal, 30 min para el PDF); sin datos personales; decodificación con submuestreo para no agotar memoria con fotos de 48 MP; límites por IP (por minuto y por día), tope global diario y como máximo 2 análisis simultáneos; la API pública es de solo lectura sobre la base botánica y las rutas de administración exigen token (deshabilitadas si no hay token); los análisis se consultan solo con su identificador aleatorio (UUID); CORS restringido; cabeceras de seguridad; errores sin detalles internos.
 
-## 13. Licencia de dependencias
+## 14. Publicación en la nube (Render + Neon)
+
+- **Base de datos**: PostgreSQL gratuito en [Neon](https://neon.tech) (sin caducidad). Su cadena de conexión se pega en la variable `DATABASE_URL` de Render; VERDANT la traduce a JDBC al arrancar.
+- **Aplicación**: servicio web gratuito en [Render](https://render.com) a partir del `Dockerfile` (frontend y backend en un solo contenedor). `render.yaml` es un Blueprint: en Render, *New → Blueprint*, elige el repositorio, pega `DATABASE_URL` y aplica.
+- Al arrancar, la base de conocimiento se carga sola en la base vacía.
+- Plan gratuito: el servicio se duerme tras 15 minutos sin visitas y tarda alrededor de un minuto en despertar; 750 horas al mes.
+
+## 15. Licencia de dependencias
 
 Spring Boot (Apache 2.0), OpenPDF (LGPL 2.1 / MPL 2.0), TwelveMonkeys (BSD-3), PostgreSQL JDBC (BSD-2), sqlite-jdbc (Apache 2.0), Caffeine (Apache 2.0), React (MIT), Vite (MIT).

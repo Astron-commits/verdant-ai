@@ -11,7 +11,7 @@ export function About() {
         </p>
         <div className="pillars">
           <div><strong>Base botánica abierta</strong><span>Especies, enfermedades y plagas con fuentes registradas y actualizables.</span></div>
-          <div><strong>IA responsable</strong><span>Hipótesis explicadas, niveles de confianza y nada de resultados inventados.</span></div>
+          <div><strong>Análisis transparente</strong><span>Sin inteligencia artificial externa: cada resultado se explica con la ficha botánica y la fuente de la que procede.</span></div>
           <div><strong>Educación ambiental</strong><span>Lenguaje claro para que cualquiera cuide mejor sus plantas.</span></div>
         </div>
         <p className="motto">«El conocimiento es libre. La naturaleza nos une.»</p>

@@ -95,7 +95,7 @@ export function HeroIllustration() {
         <rect x="72" y="146" width="122" height="7" rx="3.5" fill="#DCE8D5" />
         <rect x="72" y="146" width="80" height="7" rx="3.5" fill="#5F8D4E" />
       </g>
-      {/* Puntos de conexión (IA) */}
+      {/* Puntos de conexión (conocimiento) */}
       <g fill="#5F8D4E">
         <circle cx="330" cy="120" r="4" /><circle cx="356" cy="96" r="3" /><circle cx="342" cy="78" r="2.5" />
       </g>

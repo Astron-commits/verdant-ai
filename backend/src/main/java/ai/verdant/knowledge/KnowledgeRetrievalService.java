@@ -16,11 +16,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import ai.verdant.ai.model.VisualAnalysis;
 import ai.verdant.domain.Disease;
 import ai.verdant.domain.Pest;
 import ai.verdant.domain.ProblemType;
 import ai.verdant.domain.Species;
+import ai.verdant.knowledge.KnowledgeSnapshots.ObservedSymptom;
 import ai.verdant.knowledge.KnowledgeSnapshots.ProblemInfo;
 import ai.verdant.knowledge.KnowledgeSnapshots.ProblemMatch;
 import ai.verdant.knowledge.KnowledgeSnapshots.SourceInfo;
@@ -28,6 +28,8 @@ import ai.verdant.knowledge.KnowledgeSnapshots.SpeciesInfo;
 import ai.verdant.repository.DiseaseRepository;
 import ai.verdant.repository.PestRepository;
 import ai.verdant.repository.SpeciesRepository;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Recuperación desde la base de conocimiento local (prioridad 1) con un índice
@@ -41,6 +43,9 @@ public class KnowledgeRetrievalService {
     private final PestRepository pestRepo;
     private final Cache<String, List<ProblemInfo>> problemIndex = Caffeine.newBuilder()
             .expireAfterWrite(Duration.ofMinutes(30)).maximumSize(1).build();
+    private final Cache<String, List<SpeciesInfo>> speciesIndex = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofMinutes(30)).maximumSize(1).build();
+    private static final JsonMapper JSON = JsonMapper.builder().build();
 
     public KnowledgeRetrievalService(SpeciesRepository speciesRepo, DiseaseRepository diseaseRepo,
                                      PestRepository pestRepo) {
@@ -62,22 +67,36 @@ public class KnowledgeRetrievalService {
 
     public void invalidate() {
         problemIndex.invalidateAll();
+        speciesIndex.invalidateAll();
     }
 
+    /**
+     * Recupera de la base local las fichas de las especies candidatas y los problemas
+     * (enfermedades, plagas, condiciones) compatibles con los síntomas observados.
+     */
     @Transactional(readOnly = true)
-    public LocalKnowledge retrieve(VisualAnalysis vision) {
+    public LocalKnowledge retrieve(List<SpeciesInfo> candidates, List<ObservedSymptom> symptoms) {
         Map<String, SpeciesInfo> species = new LinkedHashMap<>();
         Set<Long> speciesIds = new LinkedHashSet<>();
         Set<String> genera = new LinkedHashSet<>();
-        for (VisualAnalysis.Candidate c : vision.safeCandidates()) {
-            if (c.scientificName() == null || c.scientificName().isBlank()) continue;
-            findSpecies(c.scientificName()).ifPresent(s -> {
-                species.put(c.scientificName().toLowerCase().trim(), toInfo(s));
-                speciesIds.add(s.getId());
-            });
+        for (SpeciesInfo c : candidates) {
+            species.put(c.scientificName().toLowerCase().trim(), c);
+            speciesIds.add(c.id());
             if (c.genus() != null && !c.genus().isBlank()) genera.add(TextMatcher.normalize(c.genus()));
         }
-        return new LocalKnowledge(species, matchProblems(vision.safeSymptoms(), speciesIds, genera));
+        return new LocalKnowledge(species, matchProblems(symptoms, speciesIds, genera));
+    }
+
+    /** Todas las especies de la base local (índice en memoria). */
+    @Transactional(readOnly = true)
+    public List<SpeciesInfo> allSpecies() {
+        return speciesIndex.get("all", k -> speciesRepo.findAll().stream().map(KnowledgeRetrievalService::toInfo)
+                .sorted(Comparator.comparing(SpeciesInfo::commonName)).toList());
+    }
+
+    public Optional<SpeciesInfo> speciesById(Long id) {
+        if (id == null) return Optional.empty();
+        return allSpecies().stream().filter(s -> s.id() == id).findFirst();
     }
 
     Optional<Species> findSpecies(String scientificName) {
@@ -95,12 +114,12 @@ public class KnowledgeRetrievalService {
     }
 
     /** Puntúa cada problema registrado según su coincidencia con los síntomas observados. */
-    public List<ProblemMatch> matchProblems(List<VisualAnalysis.ObservedSymptom> symptoms, Set<Long> speciesIds,
+    public List<ProblemMatch> matchProblems(List<ObservedSymptom> symptoms, Set<Long> speciesIds,
                                             Set<String> genera) {
         if (symptoms.isEmpty()) return List.of();
         Set<String> observed = new LinkedHashSet<>();
         Set<ProblemType> hintedTypes = new LinkedHashSet<>();
-        for (VisualAnalysis.ObservedSymptom s : symptoms) {
+        for (ObservedSymptom s : symptoms) {
             observed.addAll(TextMatcher.stems(s.description()));
             observed.addAll(TextMatcher.stems(s.location()));
             ProblemType t = ProblemType.parse(s.category());
@@ -167,6 +186,15 @@ public class KnowledgeRetrievalService {
         return new SpeciesInfo(s.getId(), s.getScientificName(), s.getCommonName(), s.getOtherCommonNames(),
                 s.getFamily(), s.getGenus(), s.getDescription(), s.getMorphology(), s.getLeaves(),
                 s.getFlowersFruits(), s.getDistribution(), s.getGrowingConditions(), s.isTaxonomyVerified(),
-                s.getGbifKey(), s.getSources().stream().map(SourceInfo::of).toList());
+                s.getGbifKey(), s.getSources().stream().map(SourceInfo::of).toList(), traits(s.getTraits()));
+    }
+
+    static Map<String, List<String>> traits(String json) {
+        if (json == null || json.isBlank()) return Map.of();
+        try {
+            return JSON.readValue(json, new TypeReference<Map<String, List<String>>>() { });
+        } catch (RuntimeException e) {
+            return Map.of();
+        }
     }
 }

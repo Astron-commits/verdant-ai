@@ -11,42 +11,16 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  */
 @ConfigurationProperties(prefix = "verdant")
 public record VerdantProperties(
-        Ai ai,
+        Analysis analysis,
         Search search,
         Upload upload,
         Security security,
         Knowledge knowledge) {
 
-    public record Ai(
-            @DefaultValue("false") boolean demoMode,
-            @DefaultValue("gemini") String visionProvider,
-            @DefaultValue("deepseek") String reasoningProvider,
-            Gemini gemini,
-            DeepSeek deepseek) {
-    }
-
-    public record Gemini(
-            String apiKey,
-            @DefaultValue("gemini-3.8-flash") String model,
-            @DefaultValue("https://generativelanguage.googleapis.com/v1beta") String baseUrl,
-            @DefaultValue("60") int timeoutSeconds) {
-
-        public boolean configured() {
-            return apiKey != null && !apiKey.isBlank();
-        }
-    }
-
-    public record DeepSeek(
-            String apiKey,
-            @DefaultValue("https://api.deepseek.com") String baseUrl,
-            @DefaultValue("deepseek-flash") String quickModel,
-            @DefaultValue("deepseek-v4-pro") String completeModel,
-            @DefaultValue("45") int timeoutSeconds,
-            @DefaultValue("120") int completeTimeoutSeconds) {
-
-        public boolean configured() {
-            return apiKey != null && !apiKey.isBlank();
-        }
+    /** Límites del análisis local (protección del servidor gratuito). */
+    public record Analysis(
+            @DefaultValue("2") int maxConcurrent,
+            @DefaultValue("400") int maxPerDay) {
     }
 
     public record Search(
@@ -55,13 +29,13 @@ public record VerdantProperties(
             @DefaultValue("true") boolean powoEnabled,
             @DefaultValue("https://powo.science.kew.org/api/2") String powoBaseUrl,
             @DefaultValue("10") int timeoutSeconds,
-            @DefaultValue("VerdantAI/1.0 (proyecto educativo de botanica)") String userAgent,
+            @DefaultValue("VerdantAI/2.0 (proyecto educativo de botanica)") String userAgent,
             @DefaultValue("6") int maxExternalQueries) {
     }
 
     public record Upload(
             @DefaultValue("8") int maxFileMb,
-            @DefaultValue("1600") int maxDimension,
+            @DefaultValue("1280") int maxDimension,
             @DefaultValue("30") int photoRetentionMinutes) {
     }
 
@@ -69,7 +43,8 @@ public record VerdantProperties(
             String adminToken,
             @DefaultValue("http://localhost:5173,http://localhost:8080") List<String> allowedOrigins,
             @DefaultValue("10") int analysisRequestsPerMinute,
-            @DefaultValue("120") int apiRequestsPerMinute) {
+            @DefaultValue("120") int apiRequestsPerMinute,
+            @DefaultValue("30") int analysesPerDayPerIp) {
     }
 
     public record Knowledge(

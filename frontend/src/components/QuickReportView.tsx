@@ -6,7 +6,7 @@ export function QuickReportView({ report }: { report: QuickReport }) {
     <article className="card report quick-report">
       <header className="report-head">
         <h3>Informe rápido</h3>
-        <span className="muted small">Razonamiento: {report.reasoningProvider}</span>
+        <span className="muted small">Método: {report.method}</span>
       </header>
       <Notices notices={report.notices} />
       <div className="report-grid">
@@ -15,7 +15,7 @@ export function QuickReportView({ report }: { report: QuickReport }) {
       </div>
       {report.summary && <p className="lead-sm">{report.summary}</p>}
       <span className="label">Síntomas detectados</span>
-      <List items={report.symptoms} empty="Ninguno visible." />
+      <List items={report.symptoms} empty="No se indicaron síntomas." />
       <span className="label">Posibles causas</span>
       {report.causes.length ? <ul className="causes">{report.causes.map((c) => <CauseItem key={c.name} cause={c} />)}</ul>
         : <p className="muted">Sin causas identificadas.</p>}

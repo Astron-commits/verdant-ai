@@ -5,10 +5,10 @@ import java.io.File;
 import org.springframework.test.context.DynamicPropertyRegistry;
 
 /** Las pruebas usan SQLite en un archivo temporal (también valida la alternativa a PostgreSQL). */
-final class TestDb {
+public final class TestDb {
     private TestDb() { }
 
-    static void sqlite(DynamicPropertyRegistry r, String name) {
+    public static void sqlite(DynamicPropertyRegistry r, String name) {
         File f = new File("target/test-" + name + ".db");
         f.delete();
         r.add("spring.profiles.active", () -> "sqlite");

@@ -65,6 +65,13 @@ public class Species {
             inverseJoinColumns = @JoinColumn(name = "source_id"))
     private Set<Source> sources = new LinkedHashSet<>();
 
+    /**
+     * Rasgos morfológicos observables para la clave de identificación guiada, en JSON:
+     * {"habit":["hierba"],"leafType":["compuesta"],...}. Ver catalog/observation-catalog.json.
+     */
+    @Column(columnDefinition = "TEXT")
+    private String traits;
+
     @Column(nullable = false)
     private Instant updatedAt = Instant.now();
 
@@ -101,6 +108,8 @@ public class Species {
     public void setTaxonomyVerified(boolean v) { this.taxonomyVerified = v; }
     public String getVerificationNote() { return verificationNote; }
     public void setVerificationNote(String v) { this.verificationNote = v; }
+    public String getTraits() { return traits; }
+    public void setTraits(String v) { this.traits = v; }
     public Set<Source> getSources() { return sources; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

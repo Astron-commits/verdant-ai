@@ -4,13 +4,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import ai.verdant.ai.AiProviderException;
+import ai.verdant.service.ServiceBusyException;
 import ai.verdant.image.ImageValidationException;
 import ai.verdant.service.AnalysisNotFoundException;
 import ai.verdant.service.ReportNotReadyException;
@@ -39,17 +44,10 @@ public class GlobalExceptionHandler {
                 "La carga de archivos no es válida. Vuelve a seleccionar las imágenes.", false));
     }
 
-    @ExceptionHandler(AiProviderException.class)
-    ResponseEntity<ApiError> ai(AiProviderException e) {
-        HttpStatus status = switch (e.getKind()) {
-            case NOT_CONFIGURED -> HttpStatus.SERVICE_UNAVAILABLE;
-            case TIMEOUT -> HttpStatus.GATEWAY_TIMEOUT;
-            case RATE_LIMITED -> HttpStatus.TOO_MANY_REQUESTS;
-            default -> HttpStatus.BAD_GATEWAY;
-        };
-        log.warn("Proveedor {} falló ({}): {}", e.getProvider(), e.getKind(), e.getMessage());
-        return ResponseEntity.status(status).body(new ApiError("AI_" + e.getKind().name(), e.getMessage(),
-                java.util.List.of(), e.isRetryable(), e.getProvider()));
+    @ExceptionHandler(ServiceBusyException.class)
+    ResponseEntity<ApiError> busy(ServiceBusyException e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header("Retry-After", "20")
+                .body(ApiError.of("BUSY", e.getMessage(), true));
     }
 
     @ExceptionHandler(AnalysisNotFoundException.class)
@@ -65,6 +63,25 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NoResourceFoundException.class)
     ResponseEntity<ApiError> noResource(NoResourceFoundException e) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("NOT_FOUND", "Recurso no encontrado.", false));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    ResponseEntity<ApiError> method(HttpRequestMethodNotSupportedException e) {
+        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(ApiError.of("METHOD_NOT_ALLOWED",
+                "Operación no permitida.", false));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    ResponseEntity<ApiError> mediaType(HttpMediaTypeNotSupportedException e) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(ApiError.of("UNSUPPORTED_MEDIA_TYPE",
+                "Tipo de contenido no admitido.", false));
+    }
+
+    @ExceptionHandler({MissingServletRequestParameterException.class, MissingServletRequestPartException.class,
+            MethodArgumentTypeMismatchException.class})
+    ResponseEntity<ApiError> missing(Exception e) {
+        return ResponseEntity.badRequest().body(ApiError.of("BAD_REQUEST",
+                "Faltan datos en la solicitud. Sube al menos una fotografía.", false));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

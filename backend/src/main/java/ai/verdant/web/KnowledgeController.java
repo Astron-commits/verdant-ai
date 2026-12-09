@@ -14,10 +14,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import ai.verdant.analysis.ObservationCatalog;
 import ai.verdant.domain.Disease;
 import ai.verdant.domain.Pest;
 import ai.verdant.domain.Source;
 import ai.verdant.domain.Species;
+import ai.verdant.knowledge.KnowledgeRetrievalService;
 import ai.verdant.repository.DiseaseRepository;
 import ai.verdant.repository.PestRepository;
 import ai.verdant.repository.SourceRepository;
@@ -34,9 +36,14 @@ public class KnowledgeController {
     private final DiseaseRepository diseases;
     private final PestRepository pests;
     private final SourceRepository sources;
+    private final ObservationCatalog catalog;
+    private final KnowledgeRetrievalService retrieval;
 
     public KnowledgeController(SpeciesRepository species, DiseaseRepository diseases, PestRepository pests,
-                               SourceRepository sources) {
+                               SourceRepository sources, ObservationCatalog catalog,
+                               KnowledgeRetrievalService retrieval) {
+        this.catalog = catalog;
+        this.retrieval = retrieval;
         this.species = species;
         this.diseases = diseases;
         this.pests = pests;
@@ -99,6 +106,77 @@ public class KnowledgeController {
                                      @RequestParam(defaultValue = "0") int page) {
         Page<Pest> p = pests.search(clean(q), PageRequest.of(Math.max(0, page), 12, Sort.by("commonName")));
         return PageDto.of(p, p.getContent().stream().map(KnowledgeController::toDto).toList());
+    }
+
+    /** Catálogo de la observación guiada (rasgos, síntomas, ubicaciones, contexto). */
+    @GetMapping("/observation-catalog")
+    public ObservationCatalog.Catalog observationCatalog() {
+        return catalog.catalog();
+    }
+
+    public record SpeciesOption(long id, String commonName, String scientificName) { }
+
+    /** Lista breve de especies para el selector "¿Sabes qué planta es?". */
+    @GetMapping("/species-index")
+    public List<SpeciesOption> speciesIndex() {
+        return retrieval.allSpecies().stream()
+                .map(s -> new SpeciesOption(s.id(), s.commonName(), s.scientificName())).toList();
+    }
+
+    public record AuditItem(String kind, String name, List<String> missing) { }
+
+    public record Audit(long species, long diseases, long pests, long sources, int complete, List<AuditItem> incomplete,
+                        List<String> unlinkedSources) { }
+
+    /**
+     * Auditoría de la base local: qué registros están incompletos y qué falta en cada uno.
+     * Los registros incompletos se conservan; esta lista indica qué completar.
+     */
+    @GetMapping("/audit")
+    public Audit audit() {
+        List<AuditItem> items = new java.util.ArrayList<>();
+        java.util.Set<String> usedSources = new java.util.HashSet<>();
+        int complete = 0;
+        for (Species s : species.findAll(Sort.by("scientificName"))) {
+            List<String> m = new java.util.ArrayList<>();
+            if (blank(s.getDescription())) m.add("descripción");
+            if (blank(s.getLeaves())) m.add("hojas");
+            if (blank(s.getFlowersFruits())) m.add("flores y frutos");
+            if (blank(s.getGrowingConditions())) m.add("condiciones de cultivo");
+            if (blank(s.getTraits())) m.add("rasgos para la clave de identificación");
+            if (s.getSources().isEmpty()) m.add("fuentes");
+            if (!s.isTaxonomyVerified()) m.add("verificación taxonómica con GBIF");
+            s.getSources().forEach(src -> usedSources.add(src.getCode()));
+            if (m.isEmpty()) complete++; else items.add(new AuditItem("ESPECIE", s.getScientificName(), m));
+        }
+        for (Disease d : diseases.findAll(Sort.by("name"))) {
+            List<String> m = new java.util.ArrayList<>();
+            if (blank(d.getSymptoms())) m.add("síntomas");
+            if (blank(d.getKeywords())) m.add("palabras clave de síntomas");
+            if (blank(d.getTreatment())) m.add("tratamiento");
+            if (blank(d.getPrevention())) m.add("prevención");
+            if (blank(d.getCausalAgent())) m.add("agente causal");
+            if (d.getSources().isEmpty()) m.add("fuentes");
+            if (d.getAffectedSpecies().isEmpty()) m.add("especies afectadas vinculadas (se trata como problema general)");
+            d.getSources().forEach(src -> usedSources.add(src.getCode()));
+            if (m.isEmpty()) complete++; else items.add(new AuditItem("ENFERMEDAD", d.getName(), m));
+        }
+        for (Pest p : pests.findAll(Sort.by("commonName"))) {
+            List<String> m = new java.util.ArrayList<>();
+            if (blank(p.getSymptoms())) m.add("síntomas");
+            if (blank(p.getKeywords())) m.add("palabras clave de síntomas");
+            if (blank(p.getControl())) m.add("control");
+            if (p.getSources().isEmpty()) m.add("fuentes");
+            p.getSources().forEach(src -> usedSources.add(src.getCode()));
+            if (m.isEmpty()) complete++; else items.add(new AuditItem("PLAGA", p.getCommonName(), m));
+        }
+        List<String> unlinked = sources.findAll(Sort.by("code")).stream().map(Source::getCode)
+                .filter(c -> !usedSources.contains(c)).toList();
+        return new Audit(species.count(), diseases.count(), pests.count(), sources.count(), complete, items, unlinked);
+    }
+
+    private static boolean blank(String s) {
+        return s == null || s.isBlank();
     }
 
     @GetMapping("/sources")

@@ -1,6 +1,6 @@
 import { api } from '../api/client';
 import type { CompleteReport } from '../types';
-import { ConfidenceBar, HealthBadge, List, Notices, SourceList } from './shared';
+import { ConfidenceBar, HealthBadge, IdentificationBadge, List, Notices, SourceList } from './shared';
 
 export function CompleteReportView({ report }: { report: CompleteReport }) {
   const best = report.identification.candidates[0];
@@ -16,10 +16,16 @@ export function CompleteReportView({ report }: { report: CompleteReport }) {
       <Notices notices={report.notices} />
 
       <section><h4>1. Identificación botánica</h4>
-        <p><strong>{best.commonName}</strong> — <em>{best.scientificName}</em> · {best.family}</p>
-        <ConfidenceBar value={best.confidence} />
-        {report.identification.ambiguous && report.identification.candidates.length > 1 && (
-          <p className="muted">Alternativas: {report.identification.candidates.slice(1).map((c) => `${c.scientificName} (${Math.round(c.confidence * 100)} %)`).join(', ')}</p>
+        <IdentificationBadge status={report.identification.status} label={report.identification.statusLabel} />
+        {best ? (
+          <>
+            <p><strong>{best.commonName}</strong> — <em>{best.scientificName}</em> · {best.family}</p>
+            <ConfidenceBar value={best.confidence} label="Compatibilidad con la ficha" />
+          </>
+        ) : <p className="muted">Especie no identificada.</p>}
+        <p className="muted">{report.identification.explanation}</p>
+        {report.identification.candidates.length > 1 && (
+          <p className="muted">Otras especies compatibles: {report.identification.candidates.slice(1).map((c) => `${c.commonName} (${c.scientificName})`).join(', ')}</p>
         )}
       </section>
       <section><h4>2. Características de la especie</h4><p>{report.speciesCharacteristics ?? '—'}</p></section>
@@ -27,9 +33,9 @@ export function CompleteReportView({ report }: { report: CompleteReport }) {
         {report.executiveSummary && <p className="lead-sm">{report.executiveSummary}</p>}
         {report.health.rationale && <p>{report.health.rationale}</p>}</section>
       <section><h4>4. Síntomas observados</h4>
-        <List items={report.symptoms.map((s) => s.description + (s.location ? ` — ${s.location}` : ''))} empty="Ninguno visible." /></section>
-      <section><h4>5–7. Diagnóstico diferencial, posibles causas y evidencia</h4>
-        {report.differential.length === 0 ? <p className="muted">No hay hipótesis con suficiente respaldo.</p> : (
+        <List items={report.symptoms.map((s) => (s.origin === 'INDICIO_IMAGEN' ? 'Indicio de imagen (sin confirmar): ' : '') + s.description + (s.location ? ` — ${s.location}` : ''))} empty="No se indicaron síntomas." /></section>
+      <section><h4>5–7. Problemas sospechados, diagnóstico diferencial y evidencia</h4>
+        {report.differential.length === 0 ? <p className="muted">No hay problemas registrados en la base local que coincidan con los síntomas indicados.</p> : (
           <div className="table-wrap">
             <table className="diff-table">
               <thead><tr><th>Hipótesis</th><th>Tipo</th><th>Probabilidad</th><th>Estado</th><th>Evidencia</th></tr></thead>
@@ -39,7 +45,7 @@ export function CompleteReportView({ report }: { report: CompleteReport }) {
                     <td><strong>{d.name}</strong>{d.causalAgent && <><br /><em className="muted">{d.causalAgent}</em></>}</td>
                     <td>{d.typeLabel}</td>
                     <td>{d.likelihood}</td>
-                    <td>{d.status === 'PROBABLE' ? 'Probable' : 'Hipótesis'}</td>
+                    <td>{d.status === 'SOSPECHADA' ? 'Sospechada' : 'Hipótesis'}</td>
                     <td>
                       {d.evidenceFor && <p>A favor: {d.evidenceFor}</p>}
                       {d.evidenceAgainst && <p className="muted">En contra / por confirmar: {d.evidenceAgainst}</p>}
@@ -68,7 +74,7 @@ export function CompleteReportView({ report }: { report: CompleteReport }) {
             </span>
           ))}
         </div>
-        <p className="muted small">Razonamiento: {report.reasoningProvider}. Este informe es orientativo y no sustituye el examen de un profesional en sanidad vegetal.</p>
+        <p className="muted small">Método: {report.method}. Este informe es orientativo y no sustituye el examen de un profesional en sanidad vegetal.</p>
       </section>
     </article>
   );

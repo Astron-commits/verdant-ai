@@ -1,23 +1,21 @@
--- Esquema real generado por el backend en PostgreSQL 16 (pg_dump -s), como referencia.
+-- Esquema real generado por el backend (v2) en PostgreSQL 16 (pg_dump -s), como referencia.
 -- No es necesario ejecutarlo: el backend crea y actualiza las tablas al arrancar.
 
-\restrict WjbNst0GsDyN8tevxWWs55fRmEs1PADHa6WZ7g7XOtFyc4ACb5HHPP0dLSiEqlz
 
 CREATE TABLE public.analyses (
     id character varying(36) NOT NULL,
     complete_report_json text,
     confidence double precision NOT NULL,
     created_at timestamp(6) with time zone NOT NULL,
-    demo boolean NOT NULL,
     health_status character varying(20),
     image_hash character varying(64),
+    input_json text,
     proposed_common_name character varying(255),
     proposed_identification character varying(255),
     quick_report_json text,
     result_json text,
     sources_used text,
     symptoms_observed text,
-    vision_json text,
     CONSTRAINT analyses_health_status_check CHECK (((health_status)::text = ANY ((ARRAY['BUENA'::character varying, 'ESTRES'::character varying, 'ATENCION'::character varying, 'INDETERMINADO'::character varying])::text[])))
 );
 
@@ -123,6 +121,7 @@ CREATE TABLE public.species (
     other_common_names character varying(500),
     scientific_name character varying(255) NOT NULL,
     taxonomy_verified boolean NOT NULL,
+    traits text,
     updated_at timestamp(6) with time zone NOT NULL,
     verification_note character varying(500)
 );
@@ -218,6 +217,4 @@ ALTER TABLE ONLY public.species_sources
 
 ALTER TABLE ONLY public.pest_species
     ADD CONSTRAINT fkmtmjj4fbqys63sqxoplghos1p FOREIGN KEY (pest_id) REFERENCES public.pests(id);
-
-\unrestrict WjbNst0GsDyN8tevxWWs55fRmEs1PADHa6WZ7g7XOtFyc4ACb5HHPP0dLSiEqlz
 

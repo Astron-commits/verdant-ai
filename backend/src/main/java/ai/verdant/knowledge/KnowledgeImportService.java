@@ -18,6 +18,7 @@ import ai.verdant.repository.DiseaseRepository;
 import ai.verdant.repository.PestRepository;
 import ai.verdant.repository.SourceRepository;
 import ai.verdant.repository.SpeciesRepository;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Incorpora registros a la base de conocimiento con verificación de duplicados
@@ -33,10 +34,12 @@ public class KnowledgeImportService {
     private final DiseaseRepository diseaseRepo;
     private final PestRepository pestRepo;
     private final KnowledgeRetrievalService retrieval;
+    private final ObjectMapper mapper;
 
     public KnowledgeImportService(SourceRepository sourceRepo, SpeciesRepository speciesRepo,
                                   DiseaseRepository diseaseRepo, PestRepository pestRepo,
-                                  KnowledgeRetrievalService retrieval) {
+                                  KnowledgeRetrievalService retrieval, ObjectMapper mapper) {
+        this.mapper = mapper;
         this.sourceRepo = sourceRepo;
         this.speciesRepo = speciesRepo;
         this.diseaseRepo = diseaseRepo;
@@ -94,7 +97,18 @@ public class KnowledgeImportService {
     private void species(KnowledgeBundle.SpeciesEntry e, boolean overwrite, ImportReport r) {
         String name = req(e.scientificName(), "scientificName").replaceAll("\\s+", " ");
         Optional<Species> existing = speciesRepo.findByScientificNameIgnoreCase(name);
-        if (existing.isPresent() && !overwrite) { r.skippedDuplicates++; return; }
+        if (existing.isPresent() && !overwrite) {
+            // No se sobrescribe nada, pero se completan campos que estaban vacíos (p. ej. rasgos nuevos).
+            Species old = existing.get();
+            if ((old.getTraits() == null || old.getTraits().isBlank()) && e.traits() != null && !e.traits().isEmpty()) {
+                old.setTraits(mapper.writeValueAsString(e.traits()));
+                speciesRepo.save(old);
+                r.completed++;
+            } else {
+                r.skippedDuplicates++;
+            }
+            return;
+        }
         Species s = existing.orElseGet(Species::new);
         s.setScientificName(name);
         s.setCommonName(req(e.commonName(), "commonName"));
@@ -107,6 +121,7 @@ public class KnowledgeImportService {
         s.setFlowersFruits(e.flowersFruits());
         s.setDistribution(e.distribution());
         s.setGrowingConditions(e.growingConditions());
+        if (e.traits() != null && !e.traits().isEmpty()) s.setTraits(mapper.writeValueAsString(e.traits()));
         linkSources(s.getSources(), e.sources(), r, name);
         speciesRepo.save(s);
         if (existing.isPresent()) r.updated++; else r.created++;

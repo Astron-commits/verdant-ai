@@ -1,6 +1,7 @@
 package ai.verdant.knowledge;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import ai.verdant.domain.ProblemType;
@@ -28,7 +29,11 @@ public final class KnowledgeSnapshots {
     public record SpeciesInfo(long id, String scientificName, String commonName, String otherCommonNames,
                               String family, String genus, String description, String morphology, String leaves,
                               String flowersFruits, String distribution, String growingConditions,
-                              boolean taxonomyVerified, Long gbifKey, List<SourceInfo> sources) { }
+                              boolean taxonomyVerified, Long gbifKey, List<SourceInfo> sources,
+                              Map<String, List<String>> traits) { }
+
+    /** Síntoma observado expresado en texto, con su ubicación y categoría orientativa. */
+    public record ObservedSymptom(String description, String location, String category) { }
 
     /** Enfermedad, condición o plaga, en un formato común para la recuperación. */
     public record ProblemInfo(String id, String kind, long dbId, String name, ProblemType type, String causalAgent,

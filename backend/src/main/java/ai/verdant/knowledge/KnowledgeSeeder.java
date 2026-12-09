@@ -46,8 +46,8 @@ public class KnowledgeSeeder implements ApplicationRunner {
                 total.merge(importer.importBundle(mapper.readValue(in, KnowledgeBundle.class), false));
             }
         }
-        log.info("Base de conocimiento: {} creados, {} ya existentes, {} errores, {} avisos",
-                total.created, total.skippedDuplicates, total.errors.size(), total.warnings.size());
+        log.info("Base de conocimiento: {} creados, {} ya existentes, {} completados, {} errores, {} avisos",
+                total.created, total.skippedDuplicates, total.completed, total.errors.size(), total.warnings.size());
         total.errors.forEach(e -> log.warn("Error de semilla: {}", e));
         total.warnings.forEach(w -> log.warn("Aviso de semilla: {}", w));
     }

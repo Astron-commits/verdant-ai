@@ -16,7 +16,41 @@
     "GBIF",
     "POWO",
     "USDA"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "hierba",
+     "trepadora"
+    ],
+    "leafType": [
+     "compuesta"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "dentado",
+     "lobulado"
+    ],
+    "leafTexture": [
+     "pelosa"
+    ],
+    "aroma": [
+     "si"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "amarilla"
+    ],
+    "fruit": [
+     "baya"
+    ]
+   }
   },
   {
    "scientificName": "Solanum tuberosum",
@@ -33,7 +67,42 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "hierba"
+    ],
+    "leafType": [
+     "compuesta"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "pelosa",
+     "fina"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca",
+     "violeta_azul",
+     "rosa_roja"
+    ],
+    "fruit": [
+     "baya"
+    ]
+   }
   },
   {
    "scientificName": "Capsicum annuum",
@@ -50,7 +119,41 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "hierba",
+     "arbusto"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada",
+     "lanceolada"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "fina"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca"
+    ],
+    "fruit": [
+     "baya"
+    ]
+   }
   },
   {
    "scientificName": "Cucumis sativus",
@@ -67,7 +170,39 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "trepadora",
+     "hierba"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "palmeada",
+     "cordiforme"
+    ],
+    "leafMargin": [
+     "lobulado",
+     "dentado"
+    ],
+    "leafTexture": [
+     "pelosa"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "amarilla"
+    ],
+    "fruit": [
+     "pepo"
+    ]
+   }
   },
   {
    "scientificName": "Cucurbita pepo",
@@ -84,7 +219,40 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "hierba",
+     "trepadora"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "palmeada",
+     "cordiforme"
+    ],
+    "leafMargin": [
+     "lobulado",
+     "dentado"
+    ],
+    "leafTexture": [
+     "pelosa"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "amarilla",
+     "naranja"
+    ],
+    "fruit": [
+     "pepo"
+    ]
+   }
   },
   {
    "scientificName": "Phaseolus vulgaris",
@@ -101,7 +269,43 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "trepadora",
+     "hierba"
+    ],
+    "leafType": [
+     "compuesta"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "fina",
+     "pelosa"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca",
+     "violeta_azul",
+     "rosa_roja"
+    ],
+    "fruit": [
+     "vaina"
+    ]
+   }
   },
   {
    "scientificName": "Lactuca sativa",
@@ -118,7 +322,34 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "roseta"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada",
+     "dividida"
+    ],
+    "leafTexture": [
+     "fina"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "si"
+    ],
+    "flowerColor": [
+     "amarilla"
+    ]
+   }
   },
   {
    "scientificName": "Zea mays",
@@ -135,7 +366,37 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "hierba"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "lineal"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "verdosa",
+     "amarilla"
+    ],
+    "fruit": [
+     "mazorca"
+    ]
+   }
   },
   {
    "scientificName": "Fragaria × ananassa",
@@ -152,7 +413,41 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "roseta",
+     "hierba"
+    ],
+    "leafType": [
+     "compuesta"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "dentado"
+    ],
+    "leafTexture": [
+     "fina",
+     "pelosa"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca"
+    ],
+    "fruit": [
+     "baya"
+    ]
+   }
   },
   {
    "scientificName": "Vitis vinifera",
@@ -169,7 +464,41 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "trepadora"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "palmeada",
+     "cordiforme"
+    ],
+    "leafMargin": [
+     "lobulado",
+     "dentado"
+    ],
+    "leafTexture": [
+     "fina"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "verdosa"
+    ],
+    "fruit": [
+     "baya"
+    ]
+   }
   },
   {
    "scientificName": "Malus domestica",
@@ -186,7 +515,38 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "arbol"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "dentado"
+    ],
+    "leafTexture": [
+     "fina",
+     "pelosa"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca",
+     "rosa_roja"
+    ],
+    "fruit": [
+     "pomo"
+    ]
+   }
   },
   {
    "scientificName": "Citrus × limon",
@@ -203,7 +563,42 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "arbol",
+     "arbusto"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada",
+     "lanceolada"
+    ],
+    "leafMargin": [
+     "entero",
+     "dentado"
+    ],
+    "leafTexture": [
+     "coriacea"
+    ],
+    "aroma": [
+     "si"
+    ],
+    "spines": [
+     "si"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca"
+    ],
+    "fruit": [
+     "citrico"
+    ]
+   }
   },
   {
    "scientificName": "Persea americana",
@@ -220,7 +615,38 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "arbol"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada",
+     "lanceolada"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "coriacea"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "verdosa",
+     "amarilla"
+    ],
+    "fruit": [
+     "drupa"
+    ]
+   }
   },
   {
    "scientificName": "Coffea arabica",
@@ -237,7 +663,41 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "arbusto",
+     "arbol"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada",
+     "lanceolada"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "coriacea"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca"
+    ],
+    "fruit": [
+     "drupa"
+    ]
+   }
   },
   {
    "scientificName": "Rosa spp.",
@@ -254,7 +714,40 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "arbusto",
+     "trepadora"
+    ],
+    "leafType": [
+     "compuesta"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "dentado"
+    ],
+    "leafTexture": [
+     "fina"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "si"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "rosa_roja",
+     "blanca",
+     "amarilla",
+     "naranja"
+    ]
+   }
   },
   {
    "scientificName": "Ocimum basilicum",
@@ -271,7 +764,39 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "hierba"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada",
+     "lanceolada"
+    ],
+    "leafMargin": [
+     "entero",
+     "dentado"
+    ],
+    "leafTexture": [
+     "fina"
+    ],
+    "aroma": [
+     "si"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca",
+     "violeta_azul"
+    ]
+   }
   },
   {
    "scientificName": "Mentha spicata",
@@ -288,7 +813,40 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "hierba"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "lanceolada",
+     "ovada"
+    ],
+    "leafMargin": [
+     "dentado"
+    ],
+    "leafTexture": [
+     "fina",
+     "pelosa"
+    ],
+    "aroma": [
+     "si"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "violeta_azul",
+     "rosa_roja",
+     "blanca"
+    ]
+   }
   },
   {
    "scientificName": "Lavandula angustifolia",
@@ -305,7 +863,36 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "arbusto"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "lineal"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "pelosa"
+    ],
+    "aroma": [
+     "si"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "violeta_azul"
+    ]
+   }
   },
   {
    "scientificName": "Monstera deliciosa",
@@ -322,7 +909,36 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "trepadora",
+     "epifita"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "dividida",
+     "cordiforme"
+    ],
+    "leafMargin": [
+     "lobulado",
+     "entero"
+    ],
+    "leafTexture": [
+     "coriacea"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ]
+   }
   },
   {
    "scientificName": "Epipremnum aureum",
@@ -339,7 +955,34 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "trepadora"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "cordiforme"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "coriacea",
+     "fina"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ]
+   }
   },
   {
    "scientificName": "Dracaena trifasciata",
@@ -356,7 +999,39 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "roseta"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "lanceolada",
+     "lineal"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "carnosa",
+     "coriacea"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca",
+     "verdosa"
+    ]
+   }
   },
   {
    "scientificName": "Aloe vera",
@@ -373,7 +1048,35 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "roseta"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "lanceolada",
+     "lineal"
+    ],
+    "leafMargin": [
+     "dentado"
+    ],
+    "leafTexture": [
+     "carnosa"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "si"
+    ],
+    "flowerColor": [
+     "amarilla",
+     "naranja"
+    ]
+   }
   },
   {
    "scientificName": "Phalaenopsis spp.",
@@ -390,7 +1093,40 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "epifita"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "carnosa",
+     "coriacea"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "blanca",
+     "rosa_roja",
+     "violeta_azul",
+     "amarilla"
+    ]
+   }
   },
   {
    "scientificName": "Hibiscus rosa-sinensis",
@@ -407,7 +1143,40 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "arbusto"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "dentado"
+    ],
+    "leafTexture": [
+     "fina",
+     "coriacea"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "no"
+    ],
+    "flowerColor": [
+     "rosa_roja",
+     "amarilla",
+     "naranja",
+     "blanca"
+    ]
+   }
   },
   {
    "scientificName": "Ficus elastica",
@@ -424,7 +1193,34 @@
    "sources": [
     "GBIF",
     "POWO"
-   ]
+   ],
+   "traits": {
+    "habit": [
+     "arbol",
+     "arbusto"
+    ],
+    "leafType": [
+     "simple"
+    ],
+    "leafShape": [
+     "ovada"
+    ],
+    "leafMargin": [
+     "entero"
+    ],
+    "leafTexture": [
+     "coriacea"
+    ],
+    "aroma": [
+     "no"
+    ],
+    "spines": [
+     "no"
+    ],
+    "latex": [
+     "si"
+    ]
+   }
   }
  ]
 }

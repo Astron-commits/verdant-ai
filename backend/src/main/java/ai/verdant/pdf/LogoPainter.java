@@ -5,7 +5,7 @@ import java.awt.Color;
 import org.openpdf.text.pdf.PdfContentByte;
 
 /**
- * Dibuja en vectorial el logotipo de VERDANT AI (hoja + lupa + nodos de IA),
+ * Dibuja en vectorial el logotipo de VERDANT AI (hoja + lupa + nodos de conocimiento),
  * equivalente al SVG del frontend (viewBox 64x64).
  */
 final class LogoPainter {
@@ -47,7 +47,7 @@ final class LogoPainter {
         cb.setLineWidth(3.5f * s);
         cb.circle(lc[0], lc[1], 9f * s);
         cb.fillStroke();
-        // Nodos de IA
+        // Nodos de conocimiento
         cb.setLineWidth(1.2f * s);
         float[] n1 = p.apply(32.5f, 26f), n2 = p.apply(39.5f, 25f), n3 = p.apply(36f, 32f);
         cb.moveTo(n1[0], n1[1]); cb.lineTo(n2[0], n2[1]); cb.lineTo(n3[0], n3[1]); cb.lineTo(n1[0], n1[1]);

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { validateImageFile } from '../lib/validation';
 import { compressIfNeeded } from '../lib/imageResize';
-import type { ApiErrorBody, PlatformStatus } from '../types';
+import { EMPTY_OBSERVATION, type ApiErrorBody, type Observation, type PlatformStatus } from '../types';
 import { UploadSlot, type SlotImage } from './UploadSlot';
 import { LeafZoomIcon, PlantIcon, SymptomIcon } from './icons';
 import { ErrorBox } from './ErrorBox';
 import { AnalysisProgress } from './AnalysisProgress';
+import { ObservationForm } from './ObservationForm';
 
 const SLOTS = [
   { title: 'Vista general de la planta', hint: 'La planta completa, con buena luz.', icon: <PlantIcon /> },
@@ -18,12 +19,13 @@ interface Props {
   busy: boolean;
   error: ApiErrorBody | null;
   resetKey: number;
-  onSubmit: (files: { file: File; slot: number }[]) => void;
+  onSubmit: (files: { file: File; slot: number }[], observation: Observation) => void;
 }
 
 export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props) {
   const [images, setImages] = useState<(SlotImage | null)[]>([null, null, null]);
   const [errors, setErrors] = useState<(string | null)[]>([null, null, null]);
+  const [observation, setObservation] = useState<Observation>(EMPTY_OBSERVATION);
   const maxMb = status?.maxFileMb ?? 8;
 
   useEffect(() => {
@@ -32,6 +34,7 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
       return [null, null, null];
     });
     setErrors([null, null, null]);
+    setObservation(EMPTY_OBSERVATION);
   }, [resetKey]);
 
   const select = async (i: number, file: File) => {
@@ -63,7 +66,8 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
       <div className="container">
         <div className="section-head">
           <h2>Observa tu planta</h2>
-          <p>Sube hasta tres fotografías para obtener una evaluación más completa de su identidad y estado de salud.</p>
+          <p>Sube hasta tres fotografías y responde a la observación guiada. VERDANT analiza la luz, el color y la nitidez
+            de cada foto y compara lo que describes con su base botánica.</p>
         </div>
 
         <div className="slots">
@@ -72,6 +76,8 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
               error={errors[i]} disabled={busy} onSelect={(f) => select(i, f)} onRemove={() => remove(i)} />
           ))}
         </div>
+
+        <ObservationForm value={observation} disabled={busy} onChange={setObservation} />
 
         <div className="submit-row">
           <p className="privacy-note">
@@ -84,23 +90,22 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
           ) : (
             <>
               <button className="btn btn-primary btn-xl" disabled={selected.length === 0 || unavailable}
-                onClick={() => onSubmit(selected)}>
+                onClick={() => onSubmit(selected, observation)}>
                 PLANTEAR
               </button>
               <p className="submit-hint">
                 {selected.length === 0
                   ? 'Añade al menos una fotografía para comenzar. No es obligatorio subir las tres.'
-                  : `${selected.length} de 3 fotografías listas.`}
+                  : `${selected.length} de 3 fotografías listas.`
+                    + (Object.keys(observation.traits).length === 0 && !observation.declaredSpeciesId
+                      ? ' Sin especie ni rasgos, VERDANT no podrá identificar la planta.' : '')}
               </p>
             </>
           )}
           {unavailable && (
-            <p className="config-warning">
-              El análisis no está disponible porque el servidor no tiene configurada la clave de Gemini
-              (GEMINI_API_KEY). Consulta el README para configurarla.
-            </p>
+            <p className="config-warning">El análisis no está disponible en este momento. Inténtalo más tarde.</p>
           )}
-          {error && !busy && <ErrorBox error={error} onRetry={selected.length ? () => onSubmit(selected) : undefined} />}
+          {error && !busy && <ErrorBox error={error} onRetry={selected.length ? () => onSubmit(selected, observation) : undefined} />}
         </div>
       </div>
     </section>

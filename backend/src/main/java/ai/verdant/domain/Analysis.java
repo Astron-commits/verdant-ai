@@ -35,9 +35,9 @@ public class Analysis {
     @Column(length = 64)
     private String imageHash;
 
-    /** Observación visual estructurada (sin imágenes) en JSON. */
+    /** Entrada del análisis (observación guiada + rasgos calculados de la imagen, sin imágenes) en JSON. */
     @Column(columnDefinition = "TEXT")
-    private String visionJson;
+    private String inputJson;
 
     /** Resultado inicial (PLANTEAR) en JSON. */
     @Column(columnDefinition = "TEXT")
@@ -55,7 +55,6 @@ public class Analysis {
     @Column(columnDefinition = "TEXT")
     private String sourcesUsed;
 
-    private boolean demo;
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
@@ -72,8 +71,8 @@ public class Analysis {
     public void setConfidence(double v) { this.confidence = v; }
     public String getImageHash() { return imageHash; }
     public void setImageHash(String v) { this.imageHash = v; }
-    public String getVisionJson() { return visionJson; }
-    public void setVisionJson(String v) { this.visionJson = v; }
+    public String getInputJson() { return inputJson; }
+    public void setInputJson(String v) { this.inputJson = v; }
     public String getResultJson() { return resultJson; }
     public void setResultJson(String v) { this.resultJson = v; }
     public String getQuickReportJson() { return quickReportJson; }
@@ -82,6 +81,4 @@ public class Analysis {
     public void setCompleteReportJson(String v) { this.completeReportJson = v; }
     public String getSourcesUsed() { return sourcesUsed; }
     public void setSourcesUsed(String v) { this.sourcesUsed = v; }
-    public boolean isDemo() { return demo; }
-    public void setDemo(boolean demo) { this.demo = demo; }
 }

@@ -7,7 +7,6 @@ import java.util.List;
 public record QuickReport(
         String analysisId,
         Instant generatedAt,
-        boolean demo,
         String identification,
         String scientificName,
         AnalysisResult.Health health,
@@ -17,5 +16,6 @@ public record QuickReport(
         String mainRecommendation,
         List<SourceRef> sources,
         List<String> notices,
-        String reasoningProvider) {
+        String identificationStatus,
+        String method) {
 }

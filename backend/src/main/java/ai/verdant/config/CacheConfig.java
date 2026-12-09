@@ -8,23 +8,16 @@ import org.springframework.context.annotation.Configuration;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
-import ai.verdant.ai.model.VisualAnalysis;
 import ai.verdant.search.Evidence;
 
 import java.util.List;
 
 /**
- * Cachés en memoria. Evitan repetir llamadas a la IA o a fuentes externas cuando
- * ya existe un resultado válido.
+ * Cachés en memoria. Evitan repetir consultas a fuentes externas cuando ya existe
+ * un resultado válido y guardan temporalmente la foto principal para el PDF.
  */
 @Configuration
 public class CacheConfig {
-
-    /** Resultado visual por huella SHA-256 del conjunto de imágenes. */
-    @Bean
-    public Cache<String, VisualAnalysis> visionCache() {
-        return Caffeine.newBuilder().maximumSize(500).expireAfterWrite(Duration.ofHours(24)).build();
-    }
 
     /** Respuestas de fuentes externas por consulta normalizada. */
     @Bean

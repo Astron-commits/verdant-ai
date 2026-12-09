@@ -1,4 +1,4 @@
-/** Logotipo original de VERDANT AI: una hoja, una lupa y nodos de inteligencia artificial. */
+/** Logotipo original de VERDANT AI: una hoja, una lupa y nodos de conocimiento conectado. */
 export function LogoMark({ size = 40 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" role="img" aria-label="Logotipo de VERDANT AI">

@@ -1,0 +1,822 @@
+{
+ "version": 2,
+ "traits": [
+  {
+   "code": "habit",
+   "label": "Porte de la planta",
+   "help": "Forma general de crecimiento.",
+   "options": [
+    {
+     "code": "hierba",
+     "label": "Hierba (tallos blandos, verdes)"
+    },
+    {
+     "code": "arbusto",
+     "label": "Arbusto (varios tallos leñosos)"
+    },
+    {
+     "code": "arbol",
+     "label": "Árbol (tronco leñoso)"
+    },
+    {
+     "code": "trepadora",
+     "label": "Trepadora o rastrera"
+    },
+    {
+     "code": "roseta",
+     "label": "Roseta (hojas desde la base)"
+    },
+    {
+     "code": "epifita",
+     "label": "Epífita (crece sobre corteza, raíces aéreas)"
+    }
+   ]
+  },
+  {
+   "code": "leafType",
+   "label": "Tipo de hoja",
+   "help": "Compuesta: varios folíolos sobre un mismo eje.",
+   "options": [
+    {
+     "code": "simple",
+     "label": "Simple (una sola lámina)"
+    },
+    {
+     "code": "compuesta",
+     "label": "Compuesta (varios folíolos)"
+    }
+   ]
+  },
+  {
+   "code": "leafShape",
+   "label": "Forma de la hoja",
+   "help": "En hojas compuestas, la forma del folíolo.",
+   "options": [
+    {
+     "code": "ovada",
+     "label": "Ovalada o elíptica"
+    },
+    {
+     "code": "lanceolada",
+     "label": "Lanceolada (alargada y en punta)"
+    },
+    {
+     "code": "lineal",
+     "label": "Lineal o acintada (muy estrecha y larga)"
+    },
+    {
+     "code": "cordiforme",
+     "label": "Acorazonada"
+    },
+    {
+     "code": "palmeada",
+     "label": "Palmeada o con lóbulos como una mano"
+    },
+    {
+     "code": "dividida",
+     "label": "Muy dividida o perforada"
+    }
+   ]
+  },
+  {
+   "code": "leafMargin",
+   "label": "Borde de la hoja",
+   "options": [
+    {
+     "code": "entero",
+     "label": "Liso (entero)"
+    },
+    {
+     "code": "dentado",
+     "label": "Dentado o aserrado"
+    },
+    {
+     "code": "lobulado",
+     "label": "Lobulado (entrantes profundos)"
+    }
+   ]
+  },
+  {
+   "code": "leafTexture",
+   "label": "Textura de la hoja",
+   "options": [
+    {
+     "code": "carnosa",
+     "label": "Carnosa o suculenta"
+    },
+    {
+     "code": "coriacea",
+     "label": "Gruesa, brillante y rígida (coriácea)"
+    },
+    {
+     "code": "fina",
+     "label": "Fina y flexible"
+    },
+    {
+     "code": "pelosa",
+     "label": "Áspera o con pelos"
+    }
+   ]
+  },
+  {
+   "code": "aroma",
+   "label": "Olor al frotar una hoja",
+   "options": [
+    {
+     "code": "si",
+     "label": "Huele (aromática)"
+    },
+    {
+     "code": "no",
+     "label": "No huele"
+    }
+   ]
+  },
+  {
+   "code": "spines",
+   "label": "Espinas o aguijones",
+   "options": [
+    {
+     "code": "si",
+     "label": "Sí tiene"
+    },
+    {
+     "code": "no",
+     "label": "No tiene"
+    }
+   ]
+  },
+  {
+   "code": "latex",
+   "label": "Savia lechosa al cortar una hoja",
+   "options": [
+    {
+     "code": "si",
+     "label": "Sale savia blanca (látex)"
+    },
+    {
+     "code": "no",
+     "label": "No sale savia blanca"
+    }
+   ]
+  },
+  {
+   "code": "flowerColor",
+   "label": "Color de las flores",
+   "help": "Responde solo si ves flores.",
+   "options": [
+    {
+     "code": "blanca",
+     "label": "Blanca o crema"
+    },
+    {
+     "code": "amarilla",
+     "label": "Amarilla"
+    },
+    {
+     "code": "naranja",
+     "label": "Naranja"
+    },
+    {
+     "code": "rosa_roja",
+     "label": "Rosa o roja"
+    },
+    {
+     "code": "violeta_azul",
+     "label": "Violeta o azul"
+    },
+    {
+     "code": "verdosa",
+     "label": "Verdosa, poco vistosa"
+    }
+   ]
+  },
+  {
+   "code": "fruit",
+   "label": "Tipo de fruto",
+   "help": "Responde solo si ves frutos.",
+   "options": [
+    {
+     "code": "baya",
+     "label": "Baya carnosa (tomate, uva, pimiento, fresa)"
+    },
+    {
+     "code": "vaina",
+     "label": "Vaina o legumbre"
+    },
+    {
+     "code": "pomo",
+     "label": "Pomo (manzana, pera)"
+    },
+    {
+     "code": "citrico",
+     "label": "Cítrico con gajos"
+    },
+    {
+     "code": "mazorca",
+     "label": "Mazorca"
+    },
+    {
+     "code": "pepo",
+     "label": "Pepino, calabaza o calabacín"
+    },
+    {
+     "code": "drupa",
+     "label": "Fruto con un hueso o semilla grande (aguacate, café)"
+    }
+   ]
+  }
+ ],
+ "symptomGroups": [
+  {
+   "group": "Manchas y lesiones",
+   "items": [
+    {
+     "code": "manchas_concentricas",
+     "label": "Manchas marrones con anillos concéntricos (como una diana)",
+     "terms": [
+      "manchas concéntricas",
+      "anillos concéntricos",
+      "diana",
+      "manchas marrones"
+     ],
+     "category": "HONGO",
+     "severity": "moderada"
+    },
+    {
+     "code": "manchas_negras",
+     "label": "Manchas negras de borde difuso o deshilachado",
+     "terms": [
+      "manchas negras",
+      "borde fimbriado",
+      "borde difuso"
+     ],
+     "category": "HONGO",
+     "severity": "moderada"
+    },
+    {
+     "code": "manchas_marrones",
+     "label": "Manchas marrones o secas sin patrón claro",
+     "terms": [
+      "manchas marrones",
+      "manchas secas"
+     ],
+     "category": "DESCONOCIDO",
+     "severity": "leve"
+    },
+    {
+     "code": "manchas_aceitosas",
+     "label": "Manchas de aspecto aceitoso o húmedo",
+     "terms": [
+      "manchas aceitosas",
+      "manchas de aceite",
+      "aspecto húmedo",
+      "aspecto grasiento"
+     ],
+     "category": "HONGO",
+     "severity": "grave"
+    },
+    {
+     "code": "manchas_pequenas_halo",
+     "label": "Manchas pequeñas oscuras con halo amarillo",
+     "terms": [
+      "manchas pequeñas oscuras",
+      "halo amarillo"
+     ],
+     "category": "BACTERIA",
+     "severity": "moderada"
+    },
+    {
+     "code": "lesiones_hundidas",
+     "label": "Lesiones hundidas en frutos o tallos",
+     "terms": [
+      "lesiones hundidas",
+      "manchas hundidas",
+      "frutos con manchas oscuras"
+     ],
+     "category": "HONGO",
+     "severity": "moderada"
+    },
+    {
+     "code": "costras",
+     "label": "Costras, sarna o lesiones corchosas",
+     "terms": [
+      "costras",
+      "sarna",
+      "lesiones corchosas",
+      "costras en frutos"
+     ],
+     "category": "DESCONOCIDO",
+     "severity": "moderada"
+    },
+    {
+     "code": "extremo_fruto",
+     "label": "Mancha oscura en el extremo del fruto",
+     "terms": [
+      "mancha en el extremo del fruto",
+      "pudrición apical",
+      "extremo negro"
+     ],
+     "category": "DEFICIENCIA_NUTRICIONAL",
+     "severity": "moderada"
+    },
+    {
+     "code": "quemadura",
+     "label": "Zonas blanquecinas o como papel en la parte más expuesta al sol",
+     "terms": [
+      "manchas blanquecinas",
+      "papiráceas",
+      "zonas expuestas",
+      "quemadura"
+     ],
+     "category": "ESTRES_AMBIENTAL",
+     "severity": "leve"
+    }
+   ]
+  },
+  {
+   "group": "Polvos, mohos y recubrimientos",
+   "items": [
+    {
+     "code": "polvo_blanco",
+     "label": "Polvo blanco o grisáceo sobre las hojas",
+     "terms": [
+      "polvo blanco",
+      "recubrimiento blanco",
+      "harinoso"
+     ],
+     "category": "HONGO",
+     "severity": "moderada"
+    },
+    {
+     "code": "moho_gris",
+     "label": "Moho gris algodonoso en flores o frutos",
+     "terms": [
+      "moho gris",
+      "pelusa gris",
+      "frutos podridos",
+      "flores podridas"
+     ],
+     "category": "HONGO",
+     "severity": "grave"
+    },
+    {
+     "code": "pelusa_enves",
+     "label": "Pelusa blanquecina en el envés bajo manchas amarillas",
+     "terms": [
+      "pelusa blanca envés",
+      "moho blanco envés",
+      "vellosidad blanca"
+     ],
+     "category": "HONGO",
+     "severity": "grave"
+    },
+    {
+     "code": "pustulas",
+     "label": "Pústulas o polvo naranja o color óxido",
+     "terms": [
+      "pústulas",
+      "polvo naranja",
+      "color óxido",
+      "roya"
+     ],
+     "category": "HONGO",
+     "severity": "moderada"
+    },
+    {
+     "code": "negrilla",
+     "label": "Capa negra (hollín) o superficie pegajosa",
+     "terms": [
+      "negrilla",
+      "melaza",
+      "pegajoso"
+     ],
+     "category": "PLAGA",
+     "severity": "leve",
+     "hint": "Suele indicar insectos chupadores; busca pulgones, moscas blancas o cochinillas."
+    }
+   ]
+  },
+  {
+   "group": "Cambios de color",
+   "items": [
+    {
+     "code": "amarillo_general",
+     "label": "Amarillamiento uniforme, sobre todo en hojas viejas",
+     "terms": [
+      "amarillamiento uniforme",
+      "clorosis general",
+      "hojas viejas amarillas",
+      "hojas inferiores amarillas"
+     ],
+     "category": "DEFICIENCIA_NUTRICIONAL",
+     "severity": "leve"
+    },
+    {
+     "code": "clorosis_jovenes",
+     "label": "Hojas jóvenes amarillas con nervios verdes",
+     "terms": [
+      "clorosis intervenal",
+      "nervios verdes",
+      "hojas jóvenes amarillas"
+     ],
+     "category": "DEFICIENCIA_NUTRICIONAL",
+     "severity": "leve"
+    },
+    {
+     "code": "clorosis_viejas",
+     "label": "Hojas viejas amarillas entre nervios verdes, a veces rojizas",
+     "terms": [
+      "clorosis intervenal hojas viejas",
+      "nervios verdes hojas inferiores",
+      "tonos rojizos"
+     ],
+     "category": "DEFICIENCIA_NUTRICIONAL",
+     "severity": "leve"
+    },
+    {
+     "code": "mosaico",
+     "label": "Mosaico o moteado verde claro y oscuro",
+     "terms": [
+      "mosaico",
+      "moteado",
+      "verde claro y oscuro"
+     ],
+     "category": "VIRUS",
+     "severity": "grave"
+    },
+    {
+     "code": "punteado",
+     "label": "Punteado amarillo diminuto o aspecto bronceado",
+     "terms": [
+      "punteado amarillo",
+      "puntos diminutos",
+      "hojas bronceadas",
+      "moteado clorótico"
+     ],
+     "category": "PLAGA",
+     "severity": "moderada"
+    },
+    {
+     "code": "plateado",
+     "label": "Zonas plateadas con puntitos negros",
+     "terms": [
+      "manchas plateadas",
+      "plateado",
+      "puntos negros"
+     ],
+     "category": "PLAGA",
+     "severity": "moderada"
+    },
+    {
+     "code": "hojas_amarillas_blandas",
+     "label": "Hojas amarillas y blandas, no secas",
+     "terms": [
+      "hojas amarillas blandas"
+     ],
+     "category": "RIEGO",
+     "severity": "moderada"
+    },
+    {
+     "code": "ennegrecido_acuoso",
+     "label": "Zonas oscuras, translúcidas o acuosas tras frío",
+     "terms": [
+      "zonas oscuras",
+      "aspecto acuoso",
+      "translúcido",
+      "hojas ennegrecidas"
+     ],
+     "category": "ESTRES_AMBIENTAL",
+     "severity": "moderada"
+    }
+   ]
+  },
+  {
+   "group": "Marchitez, forma y crecimiento",
+   "items": [
+    {
+     "code": "marchitez_recupera",
+     "label": "Marchitez que se recupera al regar",
+     "terms": [
+      "marchitez se recupera al regar",
+      "hojas lacias"
+     ],
+     "category": "RIEGO",
+     "severity": "leve"
+    },
+    {
+     "code": "marchitez_humedo",
+     "label": "Marchitez aunque el sustrato está húmedo",
+     "terms": [
+      "marchitez con sustrato húmedo",
+      "marchitez con suelo mojado",
+      "marchitez"
+     ],
+     "category": "RIEGO",
+     "severity": "grave"
+    },
+    {
+     "code": "marchitez_unilateral",
+     "label": "Marchitez o amarillamiento de un solo lado; vasos marrones al cortar el tallo",
+     "terms": [
+      "marchitez",
+      "amarillamiento unilateral",
+      "un lado",
+      "vasos marrones",
+      "no se recupera"
+     ],
+     "category": "HONGO",
+     "severity": "grave"
+    },
+    {
+     "code": "hojas_enrolladas",
+     "label": "Hojas enrolladas o en forma de cuchara",
+     "terms": [
+      "hojas enrolladas",
+      "hojas en cuchara"
+     ],
+     "category": "DESCONOCIDO",
+     "severity": "moderada"
+    },
+    {
+     "code": "deformacion",
+     "label": "Hojas o brotes deformados o rizados",
+     "terms": [
+      "hojas deformadas",
+      "hojas rizadas",
+      "deformación",
+      "brotes deformados"
+     ],
+     "category": "DESCONOCIDO",
+     "severity": "moderada"
+    },
+    {
+     "code": "enanismo",
+     "label": "Crecimiento muy reducido o enanismo",
+     "terms": [
+      "enanismo",
+      "crecimiento lento",
+      "hojas pequeñas"
+     ],
+     "category": "DESCONOCIDO",
+     "severity": "moderada"
+    },
+    {
+     "code": "puntas_secas",
+     "label": "Puntas o bordes secos y crujientes",
+     "terms": [
+      "puntas secas",
+      "bordes secos",
+      "crujientes"
+     ],
+     "category": "RIEGO",
+     "severity": "leve"
+    },
+    {
+     "code": "caida_hojas",
+     "label": "Caída abundante de hojas",
+     "terms": [
+      "caída de hojas",
+      "defoliación"
+     ],
+     "category": "DESCONOCIDO",
+     "severity": "moderada"
+    },
+    {
+     "code": "brotes_quemados",
+     "label": "Brotes ennegrecidos como quemados, punta curvada",
+     "terms": [
+      "brotes quemados",
+      "aspecto quemado",
+      "cayado",
+      "punta curvada"
+     ],
+     "category": "BACTERIA",
+     "severity": "grave"
+    },
+    {
+     "code": "raices_podridas",
+     "label": "Raíces marrones y blandas o base del tallo oscura",
+     "terms": [
+      "raíces marrones",
+      "raíces blandas",
+      "base del tallo oscura",
+      "pudrición"
+     ],
+     "category": "HONGO",
+     "severity": "grave"
+    }
+   ]
+  },
+  {
+   "group": "Insectos y daños",
+   "items": [
+    {
+     "code": "insectos_verdes",
+     "label": "Colonias de pequeños insectos verdes o negros en brotes",
+     "terms": [
+      "insectos verdes",
+      "colonias"
+     ],
+     "category": "PLAGA",
+     "severity": "moderada"
+    },
+    {
+     "code": "insectos_blancos",
+     "label": "Insectos blancos diminutos que vuelan al mover la planta",
+     "terms": [
+      "insectos blancos",
+      "vuelan al mover",
+      "mosca blanca"
+     ],
+     "category": "PLAGA",
+     "severity": "moderada"
+    },
+    {
+     "code": "telaranas",
+     "label": "Telarañas finas entre hojas",
+     "terms": [
+      "telarañas"
+     ],
+     "category": "PLAGA",
+     "severity": "moderada"
+    },
+    {
+     "code": "algodon",
+     "label": "Masas blancas algodonosas en axilas o nervios",
+     "terms": [
+      "masas blancas algodonosas",
+      "algodón blanco",
+      "axilas"
+     ],
+     "category": "PLAGA",
+     "severity": "moderada"
+    },
+    {
+     "code": "escudos",
+     "label": "Bultitos marrones pegados a tallos u hojas",
+     "terms": [
+      "escudos",
+      "bultos marrones",
+      "escamas"
+     ],
+     "category": "PLAGA",
+     "severity": "moderada"
+    },
+    {
+     "code": "galerias",
+     "label": "Galerías o líneas sinuosas dentro de la hoja",
+     "terms": [
+      "galerías serpenteantes",
+      "minas",
+      "líneas blancas sinuosas",
+      "galerías"
+     ],
+     "category": "PLAGA",
+     "severity": "moderada"
+    },
+    {
+     "code": "agujeros",
+     "label": "Agujeros irregulares o rastros brillantes",
+     "terms": [
+      "agujeros irregulares",
+      "rastros brillantes",
+      "hojas comidas",
+      "mordeduras"
+     ],
+     "category": "PLAGA",
+     "severity": "leve"
+    },
+    {
+     "code": "mosquitos",
+     "label": "Mosquitos pequeños negros sobre el sustrato",
+     "terms": [
+      "moscas pequeñas negras",
+      "mosquitos",
+      "sustrato húmedo"
+     ],
+     "category": "PLAGA",
+     "severity": "leve"
+    },
+    {
+     "code": "danos_mecanicos",
+     "label": "Roturas, cortes o desgarros (golpes, granizo, viento)",
+     "terms": [
+      "desgarros",
+      "cortes",
+      "roturas",
+      "tallos quebrados",
+      "granizo"
+     ],
+     "category": "DANO_FISICO",
+     "severity": "leve"
+    }
+   ]
+  }
+ ],
+ "locations": [
+  {
+   "code": "hojas_inferiores",
+   "label": "Hojas viejas o inferiores",
+   "terms": [
+    "hojas inferiores"
+   ]
+  },
+  {
+   "code": "hojas_jovenes",
+   "label": "Hojas jóvenes o brotes",
+   "terms": [
+    "hojas jóvenes"
+   ]
+  },
+  {
+   "code": "enves",
+   "label": "Envés (cara inferior) de las hojas",
+   "terms": [
+    "envés"
+   ]
+  },
+  {
+   "code": "frutos",
+   "label": "Frutos",
+   "terms": [
+    "frutos"
+   ]
+  },
+  {
+   "code": "flores",
+   "label": "Flores",
+   "terms": [
+    "flores"
+   ]
+  },
+  {
+   "code": "tallos",
+   "label": "Tallos",
+   "terms": [
+    "tallo"
+   ]
+  },
+  {
+   "code": "raices",
+   "label": "Raíces o base",
+   "terms": [
+    "raíces"
+   ]
+  }
+ ],
+ "context": [
+  {
+   "code": "riego_frecuente",
+   "label": "Riego muy frecuente o sustrato siempre húmedo",
+   "terms": [
+    "sustrato húmedo"
+   ]
+  },
+  {
+   "code": "sustrato_seco",
+   "label": "El sustrato estaba seco",
+   "terms": [
+    "sustrato seco"
+   ]
+  },
+  {
+   "code": "sol_intenso",
+   "label": "Cambio reciente a sol directo o calor intenso",
+   "terms": [
+    "zonas expuestas"
+   ]
+  },
+  {
+   "code": "frio",
+   "label": "Frío o helada recientes",
+   "terms": [
+    "daño por frío"
+   ]
+  },
+  {
+   "code": "maceta",
+   "label": "Está en maceta",
+   "terms": []
+  },
+  {
+   "code": "exterior",
+   "label": "Está en el exterior o en el huerto",
+   "terms": []
+  }
+ ],
+ "extent": [
+  {
+   "code": "pocas",
+   "label": "Unas pocas hojas"
+  },
+  {
+   "code": "varias",
+   "label": "Varias partes de la planta"
+  },
+  {
+   "code": "toda",
+   "label": "Casi toda la planta"
+  }
+ ]
+}

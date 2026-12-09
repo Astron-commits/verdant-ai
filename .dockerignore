@@ -1,0 +1,9 @@
+.git
+.env
+**/node_modules
+frontend/dist
+backend/target
+backend/src/main/resources/static
+**/*.db
+docs
+*.zip

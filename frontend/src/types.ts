@@ -3,34 +3,47 @@
 export interface SourceRef { name: string; url: string | null; kind: 'API' | 'BASE_LOCAL' | 'VERIFICAR'; note: string | null }
 export interface Candidate {
   commonName: string; scientificName: string; family: string; genus: string;
-  confidence: number; keyFeatures: string[]; inKnowledgeBase: boolean; speciesId: number | null;
+  /** Compatibilidad (0-1): proporción de rasgos comparables que coinciden con la ficha. */
+  confidence: number; keyFeatures: string[]; conflicts: string[]; inKnowledgeBase: boolean; speciesId: number | null;
+  declared: boolean;
 }
 export interface Details {
   description: string | null; morphology: string | null; leaves: string | null; flowersFruits: string | null;
   distribution: string | null; growingConditions: string | null; observedLeaves: string | null;
   observedFlowersFruits: string | null; observedHabit: string | null; taxonomyVerified: boolean;
 }
+export type IdentificationStatus = 'CONFIRMADA' | 'PROBABLE' | 'INCIERTA' | 'INSUFICIENTE';
 export interface Identification {
-  ambiguous: boolean; headline: string; candidates: Candidate[]; distinguishingFeatures: string | null; details: Details | null;
+  status: IdentificationStatus; statusLabel: string; explanation: string; ambiguous: boolean; headline: string; candidates: Candidate[]; distinguishingFeatures: string | null; details: Details | null;
 }
 export type HealthCode = 'BUENA' | 'ESTRES' | 'ATENCION' | 'INDETERMINADO';
 export interface Health { status: HealthCode; label: string; rationale: string | null; confidence: number | null }
-export interface Symptom { description: string; location: string | null; category: string; categoryLabel: string; severity: string | null }
+export interface Symptom {
+  description: string; location: string | null; category: string; categoryLabel: string; severity: string | null;
+  origin: 'REPORTADO' | 'INDICIO_IMAGEN';
+}
 export interface Cause {
   name: string; type: string; typeLabel: string; causalAgent: string | null; likelihood: 'ALTA' | 'MEDIA' | 'BAJA';
-  status: 'HIPOTESIS' | 'PROBABLE'; evidence: string | null; knowledgeId: string | null;
+  status: 'SOSPECHADA' | 'HIPOTESIS'; evidence: string | null; knowledgeId: string | null; toConfirm: string | null;
+}
+export interface ImageIndicator { code: string; label: string; detail: string; relatedSymptoms: string[] }
+export interface ImageFeatures {
+  slot: number; role: string; width: number; height: number; vegetationPct: number; yellowPct: number;
+  lesionPct: number; whitishPct: number; spotCount: number; brightness: number; sharpness: number;
+  qualityIssues: string[]; indicators: ImageIndicator[]; usable: boolean;
 }
 export interface AnalysisResult {
-  analysisId: string; createdAt: string; demo: boolean;
-  status: 'COMPLETED' | 'NEEDS_MORE_PHOTOS' | 'NOT_A_PLANT'; message: string;
+  analysisId: string; createdAt: string;
+  status: 'COMPLETED' | 'NEEDS_MORE_PHOTOS'; message: string;
   identification: Identification | null; health: Health; symptoms: Symptom[]; causes: Cause[];
   mainRecommendation: string | null; recommendations: string[]; additionalInfoNeeded: string[];
-  requestedPhotos: string[]; sources: SourceRef[]; notices: string[]; providers: Record<string, string>;
+  requestedPhotos: string[]; sources: SourceRef[]; notices: string[]; imageAnalysis: ImageFeatures[];
+  suggestedChecks: string[]; method: Record<string, string>;
 }
 export interface QuickReport {
-  analysisId: string; generatedAt: string; demo: boolean; identification: string; scientificName: string;
+  analysisId: string; generatedAt: string; identification: string; scientificName: string | null;
   health: Health; summary: string | null; symptoms: string[]; causes: Cause[]; mainRecommendation: string | null;
-  sources: SourceRef[]; notices: string[]; reasoningProvider: string;
+  sources: SourceRef[]; notices: string[]; identificationStatus: IdentificationStatus; method: string;
 }
 export interface Differential {
   name: string; type: string; typeLabel: string; causalAgent: string | null; likelihood: string; status: string;
@@ -38,16 +51,15 @@ export interface Differential {
 }
 export interface SourceStatus { sourceCode: string; sourceName: string; ok: boolean; results: number; message: string }
 export interface CompleteReport {
-  analysisId: string; generatedAt: string; demo: boolean; identification: Identification;
+  analysisId: string; generatedAt: string; identification: Identification;
   speciesCharacteristics: string | null; health: Health; symptoms: Symptom[]; executiveSummary: string | null;
   differential: Differential[]; differentialNotes: string | null; mainRecommendation: string | null;
   treatments: string[]; prevention: string[]; additionalInfoNeeded: string[]; bibliography: SourceRef[];
-  externalSources: SourceStatus[]; notices: string[]; reasoningProvider: string;
+  externalSources: SourceStatus[]; notices: string[]; method: string;
 }
 export interface PlatformStatus {
-  demoMode: boolean; analysisAvailable: boolean; maxFileMb: number; photoRetentionMinutes: number;
-  vision: { provider: string; model: string; configured: boolean };
-  reasoning: { provider: string; quickModel: string; completeModel: string; configured: boolean };
+  analysisAvailable: boolean; analysisMode: string; analysisDescription: string; maxFileMb: number;
+  photoRetentionMinutes: number; analysesPerDayPerIp: number;
   externalSources: { code: string; name: string; enabled: boolean }[];
 }
 export interface ApiErrorBody { code: string; message: string; details?: string[]; retryable: boolean; provider?: string | null }
@@ -65,3 +77,21 @@ export interface KbProblem {
   prevention: string | null; treatment: string | null; sources: KbSource[]; updatedAt: string;
 }
 export interface Page<T> { items: T[]; page: number; totalPages: number; total: number }
+
+// Observación guiada
+export interface CatalogOption { code: string; label: string }
+export interface CatalogTrait { code: string; label: string; help: string | null; options: CatalogOption[] }
+export interface CatalogSymptom { code: string; label: string; terms: string[]; category: string; severity: string; hint: string | null }
+export interface CatalogTermOption { code: string; label: string; terms: string[] }
+export interface ObservationCatalog {
+  version: number; traits: CatalogTrait[]; symptomGroups: { group: string; items: CatalogSymptom[] }[];
+  locations: CatalogTermOption[]; context: CatalogTermOption[]; extent: CatalogOption[];
+}
+export interface SpeciesOption { id: number; commonName: string; scientificName: string }
+export interface Observation {
+  declaredSpeciesId: number | null; traits: Record<string, string>; symptoms: string[]; locations: string[];
+  context: string[]; extent: string | null; noSymptoms: boolean;
+}
+export const EMPTY_OBSERVATION: Observation = {
+  declaredSpeciesId: null, traits: {}, symptoms: [], locations: [], context: [], extent: null, noSymptoms: false,
+};

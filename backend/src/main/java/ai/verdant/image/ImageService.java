@@ -10,10 +10,14 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HexFormat;
+import java.util.Iterator;
 import java.util.List;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
+import javax.imageio.ImageReader;
+import javax.imageio.stream.ImageInputStream;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageOutputStream;
@@ -25,7 +29,8 @@ import ai.verdant.config.VerdantProperties;
 
 /**
  * Valida (formato real por firma de bytes, tamaño, dimensiones) y normaliza las
- * fotografías antes de enviarlas a la IA. Las imágenes solo viven en memoria.
+ * fotografías antes del análisis local. Las imágenes solo viven en memoria: nunca
+ * se escriben en disco ni en la base de datos.
  */
 @Service
 public class ImageService {
@@ -36,7 +41,7 @@ public class ImageService {
             "Zona con síntomas o anomalías"};
 
     private static final int MIN_DIMENSION = 200;
-    private static final long MAX_PIXELS = 50_000_000L;
+    private static final long MAX_PIXELS = 120_000_000L;
 
     private final VerdantProperties props;
 
@@ -74,16 +79,17 @@ public class ImageService {
                     problems.add(label + ": formato no admitido. Usa JPG, JPEG, PNG o WEBP.");
                     continue;
                 }
-                BufferedImage image = decode(bytes);
-                if (image == null) {
+                Decoded decoded = decode(bytes, props.upload().maxDimension());
+                if (decoded == null) {
                     problems.add(label + ": no se pudo leer la imagen; puede estar dañada.");
                     continue;
                 }
-                if ((long) image.getWidth() * image.getHeight() > MAX_PIXELS) {
+                if (decoded.tooLarge()) {
                     problems.add(label + ": la resolución es demasiado grande.");
                     continue;
                 }
-                if (image.getWidth() < MIN_DIMENSION || image.getHeight() < MIN_DIMENSION) {
+                BufferedImage image = decoded.image();
+                if (decoded.originalWidth() < MIN_DIMENSION || decoded.originalHeight() < MIN_DIMENSION) {
                     problems.add(label + ": la imagen es demasiado pequeña (mínimo " + MIN_DIMENSION
                             + " px por lado) para distinguir detalles botánicos.");
                     continue;
@@ -110,8 +116,31 @@ public class ImageService {
         return null;
     }
 
-    private BufferedImage decode(byte[] bytes) throws IOException {
-        return ImageIO.read(new ByteArrayInputStream(bytes));
+    private record Decoded(BufferedImage image, int originalWidth, int originalHeight, boolean tooLarge) { }
+
+    /**
+     * Lee las dimensiones antes de decodificar y, en fotos grandes, decodifica con
+     * submuestreo para no cargar 48 MP en memoria (el servidor gratuito tiene 512 MB).
+     */
+    private Decoded decode(byte[] bytes, int maxDim) throws IOException {
+        try (ImageInputStream in = ImageIO.createImageInputStream(new ByteArrayInputStream(bytes))) {
+            if (in == null) return null;
+            Iterator<ImageReader> readers = ImageIO.getImageReaders(in);
+            if (!readers.hasNext()) return null;
+            ImageReader reader = readers.next();
+            try {
+                reader.setInput(in, true, true);
+                int w = reader.getWidth(0), h = reader.getHeight(0);
+                if ((long) w * h > MAX_PIXELS) return new Decoded(null, w, h, true);
+                ImageReadParam param = reader.getDefaultReadParam();
+                int factor = Math.max(1, Math.max(w, h) / Math.max(1, maxDim));
+                if (factor > 1) param.setSourceSubsampling(factor, factor, 0, 0);
+                BufferedImage img = reader.read(0, param);
+                return img == null ? null : new Decoded(img, w, h, false);
+            } finally {
+                reader.dispose();
+            }
+        }
     }
 
     private BufferedImage resize(BufferedImage src, int maxDim) {

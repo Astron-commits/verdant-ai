@@ -20,13 +20,14 @@ export function CauseItem({ cause }: { cause: Cause }) {
     <li className="cause">
       <div className="cause-head">
         <strong>{cause.name}</strong>
-        <span className={`tag ${cause.status === 'PROBABLE' ? 'tag-probable' : 'tag-hypothesis'}`}>
-          {cause.status === 'PROBABLE' ? 'Probable' : 'Hipótesis'}
+        <span className={`tag ${cause.status === 'SOSPECHADA' ? 'tag-probable' : 'tag-hypothesis'}`}>
+          {cause.status === 'SOSPECHADA' ? 'Sospechada' : 'Hipótesis'}
         </span>
         <span className={`tag tag-${cause.likelihood.toLowerCase()}`}>Probabilidad {cause.likelihood.toLowerCase()}</span>
       </div>
       <p className="muted">{cause.typeLabel}{cause.causalAgent ? ` · ${cause.causalAgent}` : ''}</p>
       {cause.evidence && <p>{cause.evidence}</p>}
+      {cause.toConfirm && <p className="muted small">{cause.toConfirm}</p>}
     </li>
   );
 }
@@ -57,10 +58,18 @@ export function Notices({ notices }: { notices: string[] }) {
   return (
     <div className="notices">
       {notices.map((n) => (
-        <p key={n} className={n.startsWith('MODO DEMOSTRACIÓN') ? 'notice notice-demo' : 'notice'}>{n}</p>
+        <p key={n} className="notice">{n}</p>
       ))}
     </div>
   );
+}
+
+const ID_CLASS: Record<string, string> = {
+  CONFIRMADA: 'id-confirmed', PROBABLE: 'id-probable', INCIERTA: 'id-uncertain', INSUFICIENTE: 'id-insufficient',
+};
+
+export function IdentificationBadge({ status, label }: { status: string; label: string }) {
+  return <span className={`id-badge ${ID_CLASS[status] ?? ''}`}>{label}</span>;
 }
 
 export function List({ items, empty }: { items: string[]; empty?: string }) {

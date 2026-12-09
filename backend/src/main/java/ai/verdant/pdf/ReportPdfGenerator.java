@@ -81,22 +81,9 @@ public class ReportPdfGenerator {
         Font small = font(L.body() - 1.2f, Font.NORMAL, new Color(0x55, 0x55, 0x55));
         Font section = font(L.body() + 2.4f, Font.BOLD, LogoPainter.FOREST);
 
-        if (r.demo()) {
-            PdfPTable demo = new PdfPTable(1);
-            demo.setWidthPercentage(100);
-            PdfPCell c = new PdfPCell(new Phrase("MODO DEMOSTRACIÓN — La observación visual de este informe es un "
-                    + "ejemplo fijo y no corresponde a fotografías analizadas.", font(L.body(), Font.BOLD, Color.WHITE)));
-            c.setBackgroundColor(LogoPainter.EARTH);
-            c.setBorder(Rectangle.NO_BORDER);
-            c.setPadding(6);
-            demo.addCell(c);
-            demo.setSpacingAfter(6);
-            doc.add(demo);
-        }
-
         // --- Identificación + foto
         AnalysisResult.Identification id = r.identification();
-        AnalysisResult.Candidate best = id.candidates().get(0);
+        AnalysisResult.Candidate best = id.candidates().isEmpty() ? null : id.candidates().get(0);
         PdfPTable top = new PdfPTable(photo != null ? 2 : 1);
         top.setWidthPercentage(100);
         if (photo != null) top.setWidths(new float[]{L.photoWidth(), 511 - L.photoWidth()});
@@ -115,16 +102,20 @@ public class ReportPdfGenerator {
         }
         PdfPTable idt = new PdfPTable(new float[]{1.1f, 2.6f});
         idt.setWidthPercentage(100);
-        Paragraph name = new Paragraph(best.scientificName(), font(L.body() + 6, Font.BOLDITALIC, LogoPainter.FOREST));
+        Paragraph name = new Paragraph(best == null ? "Especie no identificada" : best.scientificName(),
+                font(L.body() + 6, best == null ? Font.BOLD : Font.BOLDITALIC, LogoPainter.FOREST));
         PdfPCell nameCell = new PdfPCell(name);
         nameCell.setColspan(2);
         nameCell.setBorder(Rectangle.NO_BORDER);
         nameCell.setPaddingBottom(4);
         idt.addCell(nameCell);
-        row(idt, "Nombre común", best.commonName(), bold, body);
-        row(idt, "Familia / Género", best.family() + " / " + best.genus(), bold, body);
-        row(idt, "Confianza", Math.round(best.confidence() * 100) + "%" + (id.ambiguous()
-                ? " — identificación no definitiva" : ""), bold, body);
+        row(idt, "Identificación", id.statusLabel(), bold, body);
+        if (best != null) {
+            row(idt, "Nombre común", best.commonName(), bold, body);
+            row(idt, "Familia / Género", best.family() + " / " + best.genus(), bold, body);
+            row(idt, "Compatibilidad", Math.round(best.confidence() * 100) + "% de los rasgos comparables coinciden"
+                    + " con la ficha", bold, body);
+        }
         if (id.candidates().size() > 1) {
             StringBuilder alt = new StringBuilder();
             for (AnalysisResult.Candidate c : id.candidates().subList(1, id.candidates().size())) {
@@ -159,16 +150,17 @@ public class ReportPdfGenerator {
         heading(doc, "Evaluación de salud y síntomas observados", section);
         if (r.health().rationale() != null) doc.add(para(cut(r.health().rationale(), L.maxChars()), body));
         if (r.symptoms().isEmpty()) {
-            doc.add(para("No se observaron síntomas visibles en las fotografías.", body));
+            doc.add(para("No se indicaron síntomas.", body));
         } else {
             for (AnalysisResult.Symptom s : r.symptoms().stream().limit(L.maxItems()).toList()) {
-                doc.add(bullet(s.description() + (s.location() != null ? " — " + s.location() : "")
+                doc.add(bullet(("INDICIO_IMAGEN".equals(s.origin()) ? "[Indicio de imagen, sin confirmar] " : "")
+                        + s.description() + (s.location() != null ? " — " + s.location() : "")
                         + (s.severity() != null ? " (" + s.severity() + ")" : ""), body));
             }
         }
 
         // --- Diagnóstico diferencial
-        heading(doc, "Diagnóstico probable y diferencial", section);
+        heading(doc, "Problemas sospechados y diagnóstico diferencial", section);
         if (r.differential().isEmpty()) {
             doc.add(para("No hay hipótesis con suficiente respaldo en la información disponible.", body));
         } else {
@@ -190,7 +182,7 @@ public class ReportPdfGenerator {
                 cell(t, nameTxt, bold, bg);
                 cell(t, shortType(d.type()), small, bg);
                 cell(t, d.likelihood(), body, bg);
-                cell(t, d.status().equals("PROBABLE") ? "Probable" : "Hipótesis", body, bg);
+                cell(t, d.status().equals("SOSPECHADA") ? "Sospechada" : "Hipótesis", body, bg);
                 String ev = "+ " + cut(d.evidenceFor(), L.maxChars() / 3)
                         + (d.evidenceAgainst() != null && !d.evidenceAgainst().isBlank()
                         ? "\n− " + cut(d.evidenceAgainst(), L.maxChars() / 4) : "")
@@ -239,7 +231,7 @@ public class ReportPdfGenerator {
         if (r.bibliography().size() > L.maxSources()) {
             doc.add(para("(+" + (r.bibliography().size() - L.maxSources()) + " referencias más en la plataforma)", small));
         }
-        doc.add(para("Proveedor de razonamiento: " + r.reasoningProvider() + ". Este informe es orientativo y no "
+        doc.add(para("Método: " + r.method() + ". Este informe es orientativo y no "
                 + "sustituye el examen presencial o de laboratorio de un profesional en sanidad vegetal.", small));
         doc.close();
         return bos.toByteArray();
