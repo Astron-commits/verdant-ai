@@ -4,6 +4,8 @@
 
 VERDANT AI es una plataforma web que ayuda a cualquier persona a **identificar plantas**, **evaluar su estado de salud** y **conocer posibles enfermedades, causas y soluciones**. Desde la versión 2.0 **no usa servicios de inteligencia artificial** (se retiraron Gemini y DeepSeek): combina un **análisis local de las fotografías** (luz, color y nitidez), una **observación guiada** que rellena el usuario y una **base de conocimiento botánica** con fuentes registradas, además de **consultas a fuentes especializadas** (GBIF y Plants of the World Online) en el informe completo.
 
+**Página pública (gratis, sin registro):** https://astron-commits.github.io/verdant-ai/ — edición estática publicada en GitHub Pages: todo el análisis se ejecuta en el navegador del visitante con la misma base de conocimiento, y las fotos no salen de su dispositivo.
+
 Principios del proyecto: no inventar resultados, distinguir claramente lo confirmado de lo probable o incierto, separar los síntomas indicados de los indicios calculados en la imagen y citar solo las fuentes realmente utilizadas.
 
 ---
@@ -161,7 +163,7 @@ cd backend  && mvnw.cmd test
 cd frontend && npm test && npm run typecheck
 ```
 
-Las pruebas del backend (40) usan SQLite temporal, imágenes sintéticas y un servidor local que **simula** GBIF y POWO (no consumen las APIs reales).
+Las pruebas del frontend incluyen el motor de la edición estática (`src/engine/engine.test.ts`: clave de identificación, síntomas, informes y PDF de máximo 2 páginas). Las pruebas del backend (40) usan SQLite temporal, imágenes sintéticas y un servidor local que **simula** GBIF y POWO (no consumen las APIs reales).
 
 ## 11. Solución de errores frecuentes
 
@@ -173,7 +175,7 @@ Las pruebas del backend (40) usan SQLite temporal, imágenes sintéticas y un se
 | La web dice «No se pudo contactar con el backend» | Inicia el backend (puerto 8080) antes que el frontend. Revisa `VITE_BACKEND_URL`. |
 | «Especie no identificada» | Indica la especie o describe al menos 4 rasgos en la observación guiada. |
 | «Necesitamos otra fotografía» | Las fotos están muy oscuras o no muestran vegetación: repítelas con luz natural. |
-| La web pública tarda en abrir | El plan gratuito de Render duerme tras 15 min sin visitas; la primera visita tarda alrededor de un minuto. |
+| La web pública no muestra un cambio | Espera 1–2 minutos a que termine el despliegue (pestaña *Actions* del repositorio) y recarga con Ctrl+F5. |
 | GBIF/POWO «No respondió» | Sin internet, cortafuegos o proxy corporativo. El informe se genera igualmente con la base local. |
 | `Port 8080 was already in use` | Cambia `BACKEND_PORT` (y `VITE_BACKEND_URL`). |
 | Error 413 o «supera el tamaño máximo» | Reduce la imagen o sube `UPLOAD_MAX_FILE_MB`. |
@@ -183,13 +185,19 @@ Las pruebas del backend (40) usan SQLite temporal, imágenes sintéticas y un se
 
 Sin claves de API; validación de imágenes por firma de bytes; límite de tamaño y resolución; recodificación a JPEG que elimina metadatos EXIF/GPS; fotos solo en memoria (la principal, 30 min para el PDF); sin datos personales; decodificación con submuestreo para no agotar memoria con fotos de 48 MP; límites por IP (por minuto y por día), tope global diario y como máximo 2 análisis simultáneos; la API pública es de solo lectura sobre la base botánica y las rutas de administración exigen token (deshabilitadas si no hay token); los análisis se consultan solo con su identificador aleatorio (UUID); CORS restringido; cabeceras de seguridad; errores sin detalles internos.
 
-## 14. Publicación en la nube (Render + Neon)
+## 14. Publicación gratuita (GitHub Pages)
 
-- **Base de datos**: PostgreSQL gratuito en [Neon](https://neon.tech) (sin caducidad). Su cadena de conexión se pega en la variable `DATABASE_URL` de Render; VERDANT la traduce a JDBC al arrancar.
-- **Aplicación**: servicio web gratuito en [Render](https://render.com) a partir del `Dockerfile` (frontend y backend en un solo contenedor). `render.yaml` es un Blueprint: en Render, *New → Blueprint*, elige el repositorio, pega `DATABASE_URL` y aplica.
-- Al arrancar, la base de conocimiento se carga sola en la base vacía.
-- Plan gratuito: el servicio se duerme tras 15 minutos sin visitas y tarda alrededor de un minuto en despertar; 750 horas al mes.
+La página pública es la **edición estática**: el mismo frontend compilado con `VITE_STATIC=true`, que en lugar de llamar al backend usa el motor de `frontend/src/engine/` (port fiel en TypeScript del análisis Java) y los mismos JSON de `backend/src/main/resources/knowledge/` y `catalog/`.
+
+- **Coste:** 0 €. GitHub Pages es gratuito para repositorios públicos, sin tarjeta, sin prueba que caduque y sin suspensión por inactividad (la página no "duerme").
+- **Límites oficiales:** sitio publicado ≤ 1 GB; ancho de banda orientativo (límite flexible) de 100 GB/mes; cada despliegue debe terminar en 10 minutos; no se permite usarlo como tienda, negocio o SaaS ni para enviar contraseñas o tarjetas. Ver https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+- **Qué cambia respecto al servidor:** no hay base de datos ni historial (cada análisis vive en la pestaña abierta); el PDF se genera en el navegador (jsPDF); la consulta en tiempo real es a GBIF (POWO no admite llamadas desde navegadores; se mantiene como enlace en las fichas); la importación por API de administración no existe: la base se amplía editando los JSON del repositorio.
+- **Cómo se publica:** cada `git push` a `main` ejecuta `.github/workflows/pages.yml` (pruebas → compilación → despliegue). También se puede lanzar a mano en *Actions → Publicar en GitHub Pages → Run workflow*. Requisito único en *Settings → Pages*: *Source = GitHub Actions*.
+- **Mantenimiento:** para añadir especies, enfermedades o plagas, edita los JSON (o hazlo desde la web de GitHub con el lápiz ✏️) y guarda en `main`; la página se actualiza sola en 1–2 minutos. Si el despliegue falla, la pestaña *Actions* muestra qué prueba o paso falló y la versión anterior sigue publicada.
+- **Probar la edición estática en tu PC:** `cd frontend`, `set VITE_STATIC=true` y `npm run dev` (o `npm run build` y `npm run preview`).
+
+El backend Java (con PostgreSQL/SQLite, historial y API de administración) sigue en el repositorio para uso local o en un servidor propio. Las plataformas gratuitas para servidores Java revisadas (Render, Koyeb) exigen tarjeta, por eso la publicación pública usa la edición estática. `Dockerfile` y `render.yaml` se conservan por si en el futuro se dispone de un servidor.
 
 ## 15. Licencia de dependencias
 
-Spring Boot (Apache 2.0), OpenPDF (LGPL 2.1 / MPL 2.0), TwelveMonkeys (BSD-3), PostgreSQL JDBC (BSD-2), sqlite-jdbc (Apache 2.0), Caffeine (Apache 2.0), React (MIT), Vite (MIT).
+Spring Boot (Apache 2.0), OpenPDF (LGPL 2.1 / MPL 2.0), TwelveMonkeys (BSD-3), PostgreSQL JDBC (BSD-2), sqlite-jdbc (Apache 2.0), Caffeine (Apache 2.0), React (MIT), Vite (MIT), jsPDF (MIT).

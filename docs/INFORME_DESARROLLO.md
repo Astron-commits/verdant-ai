@@ -1,4 +1,42 @@
-# VERDANT AI — Informe de desarrollo (v1.0, 9 de diciembre de 2026)
+# VERDANT AI — Informe de desarrollo (v2.1, 9 de diciembre de 2026)
+
+## 1. Publicación
+
+- **Página pública:** https://astron-commits.github.io/verdant-ai/ (HTTPS, sin registro ni inicio de sesión).
+- **Código fuente:** https://github.com/Astron-commits/verdant-ai (repositorio público, rama `main`).
+- **Plataforma:** GitHub Pages, gratis para repositorios públicos, sin tarjeta, sin periodo de prueba y sin suspensión por inactividad.
+- **Por qué:** las plataformas gratuitas que ejecutan Java en un servidor (Render, Koyeb) piden tarjeta según sus páginas y foros oficiales. Al llevar el análisis al navegador, la plataforma solo necesita servir archivos, y eso lo hace GitHub Pages gratis y sin dormir.
+
+## 2. Adaptaciones técnicas (v2.0 → v2.1)
+
+| Pieza | Servidor (v2.0, se conserva) | Edición pública (v2.1) |
+|---|---|---|
+| Análisis de fotos (luz, color, nitidez) | `ImageFeatureExtractor.java` | `frontend/src/engine/imageFeatures.ts` (mismos umbrales, en canvas) |
+| Clave de identificación y síntomas | `SpeciesKeyMatcher`, `KnowledgeRetrievalService`, `LocalAnalysisEngine` | `engine/analysis.ts` (mismas reglas) |
+| Base de conocimiento | PostgreSQL/SQLite cargada desde JSON | Los mismos JSON empaquetados en la página (`engine/kb.ts`) |
+| Informes rápido y completo | `ResultAssembler` | `engine/analysis.ts` |
+| PDF (máx. 2 páginas) | OpenPDF | jsPDF (`engine/pdf.ts`), con la misma compactación progresiva |
+| Fuentes en tiempo real | GBIF y POWO | GBIF (`engine/external.ts`); POWO no admite llamadas desde navegadores y queda como enlace |
+| Publicación | Docker/Render | `.github/workflows/pages.yml` (pruebas → compilación → despliegue) |
+
+La interfaz no se reconstruyó: el cliente `api/client.ts` elige el motor local cuando la página se compila con `VITE_STATIC=true`. No se usa Gemini, DeepSeek ni ningún otro servicio de IA, y no hay claves en el repositorio.
+
+## 3. Pruebas realizadas sobre la página publicada
+
+- Abierta desde fuera del PC de Amos (entorno en la nube), sin cookies ni sesión, en Chrome de escritorio (1366×900) y en emulación de móvil (390×844).
+- Flujo completo: 2 fotos → observación guiada → PLANTEAR → identificación «probable» (tomate) y tizón temprano «sospechado» → informe rápido → informe completo con 3 resultados de GBIF en tiempo real → PDF descargado de 2 páginas.
+- Base botánica: 25 especies, 27 enfermedades, 12 plagas y 13 fuentes navegables, con búsqueda.
+- Sin errores en la consola. Pruebas automáticas del frontend: 14/14 (incluye el motor y el límite de 2 páginas del PDF); backend: 40/40.
+- Solo se probó con el motor de Chrome; Firefox y Safari no estaban disponibles en el entorno de pruebas.
+
+## 4. Límites y mantenimiento
+
+Ver `README.md`, sección 14 (límites oficiales de GitHub Pages, cómo actualizar la base de conocimiento y cómo republicar).
+
+---
+
+# Historial: informe de la versión 1.0
+
 
 ## 1. Qué archivos se crearon
 
