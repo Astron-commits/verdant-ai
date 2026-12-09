@@ -30,14 +30,13 @@ public class AnalysisController {
     }
 
     /**
-     * PLANTEAR: recibe de 1 a 3 imágenes (campo "images"), opcionalmente su posición
-     * ("slots": 1..3) y la observación guiada en JSON (campo "observation").
+     * PLANTEAR: recibe de 1 a 3 imágenes (campo "images") y opcionalmente su posición ("slots": 1..3).
+     * No recibe síntomas ni observaciones: el análisis es automático a partir de las fotos.
      */
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public AnalysisResult analyze(@RequestParam("images") List<MultipartFile> images,
-                                  @RequestParam(value = "slots", required = false) List<Integer> slots,
-                                  @RequestParam(value = "observation", required = false) String observation) {
-        return coordinator.analyze(images, slots, observation);
+                                  @RequestParam(value = "slots", required = false) List<Integer> slots) {
+        return coordinator.analyze(images, slots);
     }
 
     @GetMapping("/{id}")

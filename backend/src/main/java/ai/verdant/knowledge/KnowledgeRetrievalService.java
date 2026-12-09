@@ -156,7 +156,8 @@ public class KnowledgeRetrievalService {
         return matches.size() > 6 ? List.copyOf(matches.subList(0, 6)) : List.copyOf(matches);
     }
 
-    List<ProblemInfo> problems() {
+    @Transactional(readOnly = true)
+    public List<ProblemInfo> problems() {
         return problemIndex.get("all", k -> loadProblems());
     }
 

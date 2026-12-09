@@ -214,11 +214,11 @@ function render(r: CompleteReport, photo: string | null, L: Layout): jsPDF {
   }
 
   // --- Salud
-  w.heading('Evaluación de salud y síntomas observados', B + 2.4);
+  w.heading('Evaluación de salud y síntomas detectados', B + 2.4);
   if (r.health.rationale) w.para(cut(r.health.rationale, L.maxChars), B);
-  if (r.symptoms.length === 0) w.para('No se indicaron síntomas.', B);
+  if (r.symptoms.length === 0) w.para('El análisis automático no detectó síntomas visibles.', B);
   for (const s of r.symptoms.slice(0, L.maxItems)) {
-    w.bullet((s.origin === 'INDICIO_IMAGEN' ? '[Indicio de imagen, sin confirmar] ' : '') + s.description
+    w.bullet((s.origin === 'INDICIO_IMAGEN' ? '[Indicio de color, sin confirmar] ' : s.origin === 'DETECTADO_MODELO' ? '[Detectado por modelo visual] ' : '') + s.description
       + (s.location ? ' — ' + s.location : '') + (s.severity ? ` (${s.severity})` : ''), B);
   }
 
@@ -308,7 +308,7 @@ function render(r: CompleteReport, photo: string | null, L: Layout): jsPDF {
   w.heading('Fuentes consultadas', B + 2.4);
   const small = B - 1.2;
   r.bibliography.slice(0, L.maxSources).forEach((s, i) => {
-    const label = `${i + 1}. ${s.name}${s.kind === 'API' ? ' [consulta en tiempo real]' : ''} `;
+    const label = `${i + 1}. ${s.name}${s.kind === 'API' ? ' [consulta en tiempo real]' : s.kind === 'MODELO' ? ' [modelo de reconocimiento]' : ''} `;
     w.para(label, small, 'normal', GREY, 0, 0);
     if (s.url) {
       w.font(B - 1.6, 'normal', LEAF);

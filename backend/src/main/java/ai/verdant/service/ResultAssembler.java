@@ -9,525 +9,427 @@ import java.util.Map;
 import java.util.Set;
 
 import ai.verdant.analysis.ImageFeatures;
-import ai.verdant.analysis.ObservationCatalog;
-import ai.verdant.analysis.ObservationCatalog.SymptomItem;
-import ai.verdant.analysis.SpeciesKeyMatcher;
-import ai.verdant.analysis.SpeciesKeyMatcher.SpeciesScore;
 import ai.verdant.domain.HealthStatus;
 import ai.verdant.domain.ProblemType;
 import ai.verdant.knowledge.KnowledgeSnapshots.ProblemInfo;
-import ai.verdant.knowledge.KnowledgeSnapshots.ProblemMatch;
 import ai.verdant.knowledge.KnowledgeSnapshots.SourceInfo;
 import ai.verdant.knowledge.KnowledgeSnapshots.SpeciesInfo;
 import ai.verdant.search.Evidence;
 import ai.verdant.search.SourceStatus;
-import ai.verdant.service.LocalAnalysisEngine.Evaluation;
+import ai.verdant.service.AutoAnalysisEngine.AutoIdentification;
+import ai.verdant.service.AutoAnalysisEngine.DetectedDisease;
+import ai.verdant.service.AutoAnalysisEngine.Evaluation;
+import ai.verdant.service.AutoAnalysisEngine.PhotoCheck;
+import ai.verdant.service.AutoAnalysisEngine.ProblemMatch;
 import ai.verdant.service.model.AnalysisResult;
 import ai.verdant.service.model.CompleteReport;
 import ai.verdant.service.model.QuickReport;
 import ai.verdant.service.model.SourceRef;
 
 /**
- * Construye las respuestas a partir de la evaluación local: identificación por clave
- * de rasgos, síntomas indicados, indicios de imagen y fichas de la base botánica.
- * Nada de lo que aparece aquí se inventa: cada causa procede de una ficha registrada
- * y cada recomendación de los campos de tratamiento, prevención o cultivo de esas fichas.
+ * Construye las respuestas a partir de la evaluación automática (modelos de reconocimiento + análisis de color +
+ * base de conocimiento). Mismas reglas que frontend/src/engine/analysis.ts. Cada causa procede del modelo de hojas
+ * o de una ficha registrada, y cada recomendación de los campos de tratamiento, prevención o cultivo de las fichas.
  */
 final class ResultAssembler {
 
-    static final String REPORTADO = "REPORTADO";
-    static final String INDICIO = "INDICIO_IMAGEN";
-    static final String SOSPECHADA = "SOSPECHADA";
-    static final String HIPOTESIS = "HIPOTESIS";
+    static final String INSUFFICIENT = AutoAnalysisEngine.INSUFFICIENT_MESSAGE;
     static final Set<String> INFECTIOUS = Set.of("HONGO", "BACTERIA", "VIRUS", "PLAGA");
-
     static final Map<String, String> METHOD = methodDescription();
+    static final String REPORT_METHOD = "Análisis automático de las fotos (Pl@ntNet, MobileCLIP, modelo de hojas "
+            + "PlantVillage y color) contrastado con la base de conocimiento VERDANT";
+    private static final Map<String, String> STATUS_LABEL = Map.of(
+            "CONFIRMADA", "Identificación confirmada",
+            "PROBABLE", "Identificación probable",
+            "INCIERTA", "Identificación incierta",
+            "INSUFICIENTE", "Información insuficiente para identificar");
 
     private ResultAssembler() { }
 
     private static Map<String, String> methodDescription() {
         Map<String, String> m = new LinkedHashMap<>();
-        m.put("imagen", "Análisis local de color, luz y nitidez de cada foto (sin inteligencia artificial)");
-        m.put("identificacion", "Clave de rasgos morfológicos comparada con las fichas de la base botánica");
-        m.put("diagnostico", "Síntomas indicados comparados con las fichas de enfermedades y plagas de la base local");
+        m.put("especie", "Pl@ntNet (PlantCLEF 2024, 7 806 especies) y MobileCLIP, ejecutados en el servidor con ONNX Runtime");
+        m.put("enfermedades", "Modelo de hojas PlantVillage (38 enfermedades o estados sanos de 14 cultivos), solo en fotos de hojas");
+        m.put("color", "Medición de color, luz y nitidez de cada foto");
+        m.put("conocimiento", "Base de conocimiento botánica VERDANT: fichas de especies, enfermedades, plagas, tratamientos y fuentes");
         return m;
     }
 
-    // ---------------------------------------------------------------- análisis inicial
+    // ---------------------------------------------------------------- análisis inicial (PLANTEAR)
 
-    static AnalysisResult initial(String id, Instant createdAt, Evaluation ev, ObservationCatalog catalog) {
+    static AnalysisResult initial(String id, Instant createdAt, Evaluation ev) {
         List<ImageFeatures> images = ev.images();
-        List<String> notices = new ArrayList<>();
-        List<String> requested = requestedPhotos(ev);
         boolean anyUsable = images.stream().anyMatch(ImageFeatures::usable);
-        if (!anyUsable) {
-            List<String> issues = new ArrayList<>();
-            images.forEach(f -> f.qualityIssues().forEach(q -> issues.add("Foto " + f.slot() + ": " + q)));
-            String msg = "Las fotografías no permiten un análisis fiable"
-                    + (issues.isEmpty() ? "." : ": " + String.join(" ", issues))
-                    + " Para no darte un resultado inventado, te pedimos fotografías nuevas.";
-            if (requested.isEmpty()) requested.add("Una fotografía nítida de la planta completa con buena luz natural");
-            return new AnalysisResult(id, createdAt, AnalysisResult.NEEDS_MORE_PHOTOS, msg, null,
-                    health(HealthStatus.INDETERMINADO, "Información visual insuficiente."), List.of(), List.of(),
-                    "Toma las fotografías solicitadas y repite el análisis.", List.of(), List.of(), requested,
-                    List.of(), notices, images, List.of(), METHOD);
+        if (!anyUsable || ev.checks().stream().noneMatch(PhotoCheck::isPlant)) {
+            return new AnalysisResult(id, createdAt, AnalysisResult.NEEDS_MORE_PHOTOS, INSUFFICIENT, null,
+                    health(HealthStatus.INDETERMINADO, ev.id().explanation()), List.of(), List.of(),
+                    "Sube una fotografía nítida de la planta con buena luz natural y vuelve a pulsar PLANTEAR.",
+                    List.of(), List.of(), photoSuggestions(ev), modelSources(ev), List.of(), images, List.of(), METHOD);
         }
-
-        AnalysisResult.Identification identification = identification(ev, catalog);
-        List<AnalysisResult.Symptom> symptoms = symptoms(ev, catalog);
-        List<AnalysisResult.Cause> causes = causes(ev, catalog);
-        AnalysisResult.Health health = health(ev, catalog, causes);
-        List<String> suggested = suggestedChecks(ev, catalog);
-        String main = mainRecommendation(ev, causes, HealthStatus.valueOf(health.status()));
-        List<String> recommendations = recommendations(ev, causes, HealthStatus.valueOf(health.status()));
-        List<String> info = additionalInfo(ev, causes, catalog);
-        notices.addAll(knowledgeNotices(ev));
-        if (images.stream().anyMatch(f -> !f.indicators().isEmpty())) {
-            notices.add("Los indicios de imagen se calculan por color y pueden deberse a la luz, al fondo o a la "
-                    + "variedad de la planta. No son un diagnóstico: confírmalos en la observación guiada.");
-        }
-        String message = switch (identification.status()) {
-            case "CONFIRMADA" -> "Análisis completado. La especie está confirmada por la información que aportaste.";
-            case "PROBABLE" -> "Análisis completado. La identificación es probable; revisa los detalles.";
-            case "INCIERTA" -> "Análisis completado. Hay varias especies compatibles: añade rasgos para afinar.";
-            default -> "Análisis completado con información insuficiente para identificar la especie.";
+        AutoIdentification aid = ev.id();
+        List<AnalysisResult.Candidate> candidates = candidatesOf(aid);
+        AnalysisResult.Candidate best = candidates.isEmpty() ? null : candidates.get(0);
+        SpeciesInfo s = ev.kbSpecies();
+        String headline = best == null ? "Especie no identificada" : "PROBABLE".equals(aid.status())
+                ? "Probablemente " + (best.inKnowledgeBase() ? best.commonName() + " (" + best.scientificName() + ")" : best.scientificName())
+                : "Varias especies posibles";
+        AnalysisResult.Health h = healthOf(ev);
+        List<AnalysisResult.Cause> cs = causes(ev);
+        String organs = String.join("; ", ev.checks().stream().filter(PhotoCheck::isPlant)
+                .map(c -> "foto " + c.slot() + ": " + AutoAnalysisEngine.ORGAN_ES.getOrDefault(c.organ(), c.organ())).toList());
+        String message = switch (aid.status()) {
+            case "PROBABLE" -> "Análisis automático completado.";
+            case "INCIERTA" -> "Análisis automático completado. La especie no se pudo determinar con seguridad.";
+            default -> INSUFFICIENT;
         };
-        return new AnalysisResult(id, createdAt, AnalysisResult.COMPLETED, message, identification, health, symptoms,
-                causes, main, recommendations, info, requested, localSources(ev), notices, images, suggested, METHOD);
+        AnalysisResult.Identification identification = new AnalysisResult.Identification(aid.status(),
+                STATUS_LABEL.get(aid.status()), aid.explanation(), !"PROBABLE".equals(aid.status()), headline, candidates,
+                best == null ? null : "Lo que muestran las fotos: " + organs + ". " + String.join(". ", best.keyFeatures()) + ".",
+                new AnalysisResult.Details(s == null ? null : s.description(), s == null ? null : s.morphology(),
+                        s == null ? null : s.leaves(), s == null ? null : s.flowersFruits(), s == null ? null : s.distribution(),
+                        s == null ? null : s.growingConditions(), null, null, organs.isEmpty() ? null : organs,
+                        s != null && s.taxonomyVerified()));
+        return new AnalysisResult(id, createdAt, AnalysisResult.COMPLETED, message, identification, h, symptomsOf(ev), cs,
+                mainRecommendation(ev, cs, h), recommendations(ev, cs), List.of(), photoSuggestions(ev), localSources(ev),
+                knowledgeNotices(ev), images, List.of(), METHOD);
     }
 
-    static AnalysisResult.Identification identification(Evaluation ev, ObservationCatalog catalog) {
-        SpeciesKeyMatcher.KeyResult key = ev.key();
-        List<AnalysisResult.Candidate> candidates = new ArrayList<>();
-        for (SpeciesScore sc : key.candidates()) {
-            SpeciesInfo s = sc.species();
-            candidates.add(new AnalysisResult.Candidate(s.commonName(), s.scientificName(), s.family(), s.genus(),
-                    round(sc.compatibility()), sc.matched(), sc.conflicts(), true, s.id(), sc.declared()));
-        }
-        boolean ambiguous = key.status() == SpeciesKeyMatcher.Status.INCIERTA
-                || key.status() == SpeciesKeyMatcher.Status.INSUFICIENTE;
-        String headline;
-        if (candidates.isEmpty()) {
-            headline = "Especie no identificada";
-        } else {
-            AnalysisResult.Candidate best = candidates.get(0);
-            headline = switch (key.status()) {
-                case CONFIRMADA -> best.commonName() + " (" + best.scientificName() + ")";
-                case PROBABLE -> "Probablemente " + best.commonName() + " (" + best.scientificName() + ")";
-                default -> "Especies compatibles con lo observado";
-            };
-        }
-        Map<String, String> traits = ev.observation().traits();
-        String observedLeaves = joinTraits(catalog, traits, "leafType", "leafShape", "leafMargin", "leafTexture");
-        String observedFlowers = joinTraits(catalog, traits, "flowerColor", "fruit");
-        String observedHabit = joinTraits(catalog, traits, "habit", "aroma", "spines", "latex");
-        SpeciesInfo s = ev.topSpecies();
-        AnalysisResult.Details details = new AnalysisResult.Details(
-                s == null ? null : s.description(), s == null ? null : s.morphology(), s == null ? null : s.leaves(),
-                s == null ? null : s.flowersFruits(), s == null ? null : s.distribution(),
-                s == null ? null : s.growingConditions(), observedLeaves, observedFlowers, observedHabit,
-                s != null && s.taxonomyVerified());
-        String distinguishing = candidates.isEmpty() ? null
-                : candidates.get(0).keyFeatures().isEmpty() ? null
-                : "Rasgos que coinciden con la ficha de " + candidates.get(0).commonName() + ": "
-                + String.join("; ", candidates.get(0).keyFeatures()) + ".";
-        return new AnalysisResult.Identification(key.status().name(), key.status().label(), key.explanation(),
-                ambiguous, headline, candidates, distinguishing, details);
+    private static List<AnalysisResult.Candidate> candidatesOf(AutoIdentification id) {
+        return id.candidates().stream().map(c -> new AnalysisResult.Candidate(c.commonName(), c.scientificName(), c.family(),
+                c.genus(), round(c.score()), c.evidence(), List.of(), c.kb() != null, c.kb() == null ? null : c.kb().id(),
+                false, c.source())).toList();
     }
 
-    static List<AnalysisResult.Symptom> symptoms(Evaluation ev, ObservationCatalog catalog) {
+    private static String colorText(List<ImageFeatures> images) {
+        Set<String> list = new LinkedHashSet<>();
+        for (ImageFeatures f : images) for (ImageFeatures.Indicator i : f.indicators()) list.add(i.label().toLowerCase());
+        return list.isEmpty() ? "" : " El análisis de color también detectó: " + String.join("; ", list) + ".";
+    }
+
+    static AnalysisResult.Health healthOf(Evaluation ev) {
+        List<DetectedDisease> sick = ev.detected().stream().filter(d -> !d.label().healthy())
+                .sorted((a, b) -> Double.compare(b.prob(), a.prob())).toList();
+        String color = colorText(ev.images());
+        if (!sick.isEmpty()) {
+            DetectedDisease d = sick.get(0);
+            return new AnalysisResult.Health("ATENCION", HealthStatus.ATENCION.label(), "El modelo de hojas reconoce un patrón de "
+                    + lower(d.label().name()) + " en la foto " + d.slot() + " (" + pct(d.prob()) + "). "
+                    + "Es un problema transmisible: conviene actuar pronto y confirmarlo." + color, d.prob());
+        }
+        if (ev.images().stream().anyMatch(f -> !f.indicators().isEmpty())) {
+            return health(HealthStatus.ESTRES, "Las fotos muestran cambios de color que pueden indicar estrés o el comienzo de un problema."
+                    + color + " No bastan para un diagnóstico.");
+        }
+        if (ev.healthyLeaf() != null) {
+            return new AnalysisResult.Health("BUENA", HealthStatus.BUENA.label(), "El modelo de hojas considera sana la hoja de la foto "
+                    + ev.healthyLeaf().slot() + " (" + pct(ev.healthyLeaf().prob()) + ") y no se detectaron manchas ni cambios de color.",
+                    ev.healthyLeaf().prob());
+        }
+        boolean plant = ev.checks().stream().anyMatch(PhotoCheck::isPlant);
+        String unsure = ev.rejected().isEmpty() ? "" : " Resultados descartados por poca seguridad: " + String.join("; ", ev.rejected()) + ".";
+        if (plant && "PROBABLE".equals(ev.id().status()) && ev.rejected().isEmpty()) {
+            boolean leaf = ev.checks().stream().anyMatch(c -> "HOJA".equals(c.organ()));
+            return health(HealthStatus.BUENA, "No se detectaron manchas, amarilleo ni zonas secas en las fotos."
+                    + (leaf ? "" : " Sin una foto cercana de las hojas la revisión es más limitada."));
+        }
+        if (plant) {
+            String lead = "PROBABLE".equals(ev.id().status())
+                    ? "La especie se identificó, pero el estado de las hojas no se pudo evaluar con seguridad, "
+                    : "Los modelos no reconocen con seguridad la planta ni el estado de sus hojas, ";
+            return health(HealthStatus.INDETERMINADO, lead + "así que no es posible afirmar si está sana o enferma."
+                    + unsure + " " + INSUFFICIENT);
+        }
+        return health(HealthStatus.INDETERMINADO, "No se reconoce una planta en las fotos, así que no es posible evaluar su salud.");
+    }
+
+    private static ProblemType typeOf(DetectedDisease d) {
+        if (d.problem() != null) return d.problem().type();
+        String n = d.label().name().toLowerCase();
+        if (n.contains("virus")) return ProblemType.VIRUS;
+        if (n.contains("bacteria") || n.contains("hlb")) return ProblemType.BACTERIA;
+        if (n.contains("araña")) return ProblemType.PLAGA;
+        return ProblemType.HONGO;
+    }
+
+    static List<AnalysisResult.Symptom> symptomsOf(Evaluation ev) {
         List<AnalysisResult.Symptom> out = new ArrayList<>();
-        List<String> locationLabels = new ArrayList<>();
-        for (String code : ev.observation().locations()) catalog.location(code).ifPresent(l -> locationLabels.add(l.label()));
-        String location = locationLabels.isEmpty() ? null : String.join(", ", locationLabels);
-        for (String code : ev.observation().symptoms()) {
-            catalog.symptom(code).ifPresent(item -> {
-                ProblemType t = ProblemType.parse(item.category());
-                out.add(new AnalysisResult.Symptom(item.label(), location, t.name(),
-                        t == ProblemType.DESCONOCIDO ? "Origen por determinar" : "Sugiere: " + t.label().toLowerCase(),
-                        item.severity(), REPORTADO));
-            });
+        for (DetectedDisease d : ev.detected()) {
+            if (d.label().healthy()) continue;
+            out.add(new AnalysisResult.Symptom("Patrón de " + lower(d.label().name()) + " en la hoja (confianza " + pct(d.prob()) + ")",
+                    "Foto " + d.slot(), typeOf(d).name(), "Detectado por el modelo de hojas", null, "DETECTADO_MODELO"));
         }
         for (ImageFeatures f : ev.images()) {
             for (ImageFeatures.Indicator ind : f.indicators()) {
-                out.add(new AnalysisResult.Symptom(ind.label() + ". " + ind.detail(), "Foto " + f.slot(),
-                        ProblemType.DESCONOCIDO.name(), "Indicio de imagen sin confirmar", null, INDICIO));
+                out.add(new AnalysisResult.Symptom(ind.label() + ". " + ind.detail(), "Foto " + f.slot(), "DESCONOCIDO",
+                        "Medido en el color de la foto", null, "INDICIO_IMAGEN"));
             }
         }
         return out;
     }
 
-    /** Causas posibles: solo problemas registrados en la base local cuyos síntomas coinciden con los indicados. */
-    static List<AnalysisResult.Cause> causes(Evaluation ev, ObservationCatalog catalog) {
+    private static String toConfirm(ProblemInfo p) {
+        if (p.keywords() == null) return null;
+        List<String> kws = new ArrayList<>();
+        for (String k : p.keywords().split(",")) if (!k.isBlank() && kws.size() < 4) kws.add(k.trim());
+        return kws.isEmpty() ? null : "Para confirmarlo, revisa si la planta muestra: " + String.join(", ", kws) + ".";
+    }
+
+    private static String slots(List<Integer> slots) {
+        return String.join(", ", slots.stream().map(String::valueOf).toList());
+    }
+
+    static List<AnalysisResult.Cause> causes(Evaluation ev) {
         List<AnalysisResult.Cause> out = new ArrayList<>();
-        int suspected = 0;
-        for (ProblemMatch m : ev.local().problems().stream().limit(4).toList()) {
+        for (ProblemMatch m : ev.problems()) {
             ProblemInfo p = m.problem();
-            List<String> fromUser = contributingSymptoms(m, ev, catalog);
-            boolean generic = p.speciesIds().isEmpty();
-            boolean strong = m.matchedTerms().size() >= 3 && (m.linkedToSpecies() || generic);
-            String status = strong && suspected < 2 ? SOSPECHADA : HIPOTESIS;
-            if (SOSPECHADA.equals(status)) suspected++;
-            StringBuilder evidence = new StringBuilder();
-            if (!fromUser.isEmpty()) evidence.append("Coincide con lo que indicaste: ").append(String.join("; ", fromUser)).append(". ");
-            if (!m.matchedTerms().isEmpty()) {
-                evidence.append("Términos de la ficha que coinciden: ").append(String.join(", ", m.matchedTerms())).append(". ");
-            }
-            if (m.linkedToSpecies()) evidence.append("La especie identificada figura como hospedante en la ficha.");
-            else if (generic) evidence.append("Problema general que puede afectar a cualquier especie.");
-            else if (!ev.kbCandidates().isEmpty()) evidence.append("La especie identificada no figura entre sus hospedantes registrados.");
-            out.add(new AnalysisResult.Cause(p.name(), p.type().name(), p.type().label(), p.causalAgent(),
-                    likelihood(m, status), status, evidence.toString().trim(), p.id(), toConfirm(m)));
-        }
-        return out;
-    }
-
-    private static String likelihood(ProblemMatch m, String status) {
-        if (SOSPECHADA.equals(status)) return m.score() >= 10 ? "ALTA" : "MEDIA";
-        return m.score() >= 8 ? "MEDIA" : "BAJA";
-    }
-
-    private static List<String> contributingSymptoms(ProblemMatch m, Evaluation ev, ObservationCatalog catalog) {
-        Set<String> matched = new LinkedHashSet<>(m.matchedTerms().stream().map(String::trim).toList());
-        List<String> out = new ArrayList<>();
-        for (Map.Entry<String, Set<String>> e : ev.termsBySymptom().entrySet()) {
-            if (e.getValue().stream().anyMatch(matched::contains)) {
-                catalog.symptom(e.getKey()).map(SymptomItem::label).ifPresent(l -> out.add(l.toLowerCase()));
+            if ("MODELO".equals(m.origin())) {
+                String host = ev.kbSpecies() == null ? "" : m.linked()
+                        ? " " + ev.kbSpecies().commonName() + " figura como hospedante en la ficha."
+                        : " La especie identificada no figura entre sus hospedantes registrados.";
+                double prob = m.prob() == null ? 0 : m.prob();
+                out.add(new AnalysisResult.Cause(p.name(), p.type().name(), p.type().label(), p.causalAgent(),
+                        prob >= 0.9 ? "ALTA" : "MEDIA", "SOSPECHADA", "El modelo de hojas reconoce este patrón en la foto "
+                        + slots(m.slots()) + " (" + pct(prob) + "). Síntomas descritos en la ficha: "
+                        + nz(firstSentence(p.symptoms()), "—") + host, p.id(), toConfirm(p)));
+            } else {
+                out.add(new AnalysisResult.Cause(p.name(), p.type().name(), p.type().label(), p.causalAgent(),
+                        m.score() >= 8 ? "MEDIA" : "BAJA", "HIPOTESIS", "El análisis de color de la foto " + slots(m.slots())
+                        + " muestra signos que la ficha asocia a este problema: " + String.join(", ", m.matchedTerms()) + "."
+                        + (m.linked() ? " La especie identificada figura como hospedante." : ""), p.id(), toConfirm(p)));
             }
         }
-        return out;
+        for (DetectedDisease d : ev.extraCauses()) {
+            ProblemType t = typeOf(d) == ProblemType.BACTERIA ? ProblemType.BACTERIA : ProblemType.HONGO;
+            out.add(new AnalysisResult.Cause(d.label().name(), t.name(), t.label(), null, d.prob() >= 0.9 ? "ALTA" : "MEDIA",
+                    "SOSPECHADA", "El modelo de hojas reconoce este patrón en la foto " + d.slot() + " (" + pct(d.prob())
+                    + "). La base local aún no tiene una ficha de este problema.", null,
+                    "Consulta a un técnico agrícola o un laboratorio de sanidad vegetal para confirmarlo."));
+        }
+        List<AnalysisResult.Cause> sorted = new ArrayList<>(out);
+        sorted.sort((a, b) -> a.status().equals(b.status()) ? 0 : "SOSPECHADA".equals(a.status()) ? -1 : 1);
+        return sorted.size() > 4 ? List.copyOf(sorted.subList(0, 4)) : sorted;
     }
 
-    /** Palabras clave de la ficha que el usuario no indicó: lo que conviene comprobar. */
-    static String toConfirm(ProblemMatch m) {
-        if (m.problem().keywords() == null) return null;
-        Set<String> matched = new LinkedHashSet<>(m.matchedTerms().stream().map(String::trim).toList());
-        List<String> missing = new ArrayList<>();
-        for (String k : m.problem().keywords().split(",")) {
-            String t = k.trim();
-            if (!t.isEmpty() && !matched.contains(t)) missing.add(t);
-            if (missing.size() == 4) break;
-        }
-        return missing.isEmpty() ? null : "Comprueba si también aparece: " + String.join(", ", missing) + ".";
+    private static ProblemInfo problemById(Evaluation ev, String id) {
+        if (id == null) return null;
+        return ev.problems().stream().map(ProblemMatch::problem).filter(p -> p.id().equals(id)).findFirst().orElse(null);
     }
 
-    static AnalysisResult.Health health(Evaluation ev, ObservationCatalog catalog, List<AnalysisResult.Cause> causes) {
-        List<SymptomItem> items = ev.observation().symptoms().stream().map(catalog::symptom)
-                .flatMap(java.util.Optional::stream).toList();
-        List<String> indicators = new ArrayList<>();
-        ev.images().forEach(f -> f.indicators().forEach(i -> indicators.add(i.label().toLowerCase())));
-        String indicatorText = indicators.isEmpty() ? "" : " El análisis de color detectó: "
-                + String.join("; ", new LinkedHashSet<>(indicators)) + ".";
-        if (!items.isEmpty()) {
-            long grave = items.stream().filter(i -> "grave".equals(i.severity())).count();
-            long moderate = items.stream().filter(i -> "moderada".equals(i.severity())).count();
-            boolean widespread = "toda".equals(ev.observation().extent());
-            AnalysisResult.Cause suspected = causes.stream().filter(c -> SOSPECHADA.equals(c.status()))
-                    .filter(c -> INFECTIOUS.contains(c.type())).findFirst().orElse(null);
-            boolean attention = grave > 0 || moderate >= 2 || (widespread && moderate > 0) || suspected != null;
-            String extent = ev.observation().extent() == null ? "" : switch (ev.observation().extent()) {
-                case "pocas" -> " Afecta a unas pocas hojas.";
-                case "varias" -> " Afecta a varias partes de la planta.";
-                default -> " Afecta a casi toda la planta.";
-            };
-            String rationale = "Indicaste " + items.size() + (items.size() == 1 ? " síntoma" : " síntomas")
-                    + (grave > 0 ? ", " + grave + " de ellos considerados graves en la base local" : "") + "." + extent
-                    + (suspected == null ? "" : " Coinciden con un problema transmisible registrado en la base local: "
-                    + suspected.name() + ". Conviene actuar pronto.")
-                    + indicatorText;
-            return health(attention ? HealthStatus.ATENCION : HealthStatus.ESTRES, rationale.trim());
-        }
-        if (ev.observation().noSymptomsReported()) {
-            if (indicators.isEmpty()) {
-                return health(HealthStatus.BUENA, "Indicaste que no ves síntomas y el análisis de color de las fotos "
-                        + "no muestra indicios relevantes.");
-            }
-            return health(HealthStatus.INDETERMINADO, "Indicaste que no ves síntomas, pero el análisis de color "
-                    + "muestra indicios que conviene revisar." + indicatorText);
-        }
-        return health(HealthStatus.INDETERMINADO, "No indicaste síntomas ni confirmaste que la planta esté sana, "
-                + "así que no es posible evaluar su salud con seguridad." + indicatorText);
-    }
-
-    static List<String> suggestedChecks(Evaluation ev, ObservationCatalog catalog) {
-        Set<String> reported = new LinkedHashSet<>(ev.observation().symptoms());
-        Set<String> out = new LinkedHashSet<>();
-        for (ImageFeatures f : ev.images()) {
-            for (ImageFeatures.Indicator i : f.indicators()) {
-                for (String code : i.relatedSymptoms()) {
-                    if (!reported.contains(code)) catalog.symptom(code).ifPresent(item -> out.add(item.label()));
-                }
-            }
-        }
-        return new ArrayList<>(out).subList(0, Math.min(6, out.size()));
-    }
-
-    private static String mainRecommendation(Evaluation ev, List<AnalysisResult.Cause> causes, HealthStatus hs) {
-        if (!causes.isEmpty()) {
-            AnalysisResult.Cause top = causes.get(0);
-            ProblemInfo p = problem(ev, top.knowledgeId());
+    static String mainRecommendation(Evaluation ev, List<AnalysisResult.Cause> cs, AnalysisResult.Health h) {
+        if (!cs.isEmpty()) {
+            AnalysisResult.Cause top = cs.get(0);
+            ProblemInfo p = problemById(ev, top.knowledgeId());
             String t = p == null ? null : firstSentence(p.treatment());
-            if (SOSPECHADA.equals(top.status())) {
-                return "Se sospecha " + lower(top.name()) + ". " + (top.toConfirm() == null ? "" : top.toConfirm() + " ")
-                        + (t == null ? "" : "Si se confirma: " + t);
+            if ("SOSPECHADA".equals(top.status())) {
+                return "Se sospecha " + lower(top.name()) + ". " + nz(t, "Retira las hojas afectadas y consulta a un especialista.");
             }
-            return "Antes de tratar, comprueba la hipótesis principal (" + top.name() + ")"
-                    + (top.toConfirm() == null ? "." : ": " + lower(top.toConfirm()));
+            return ("Vigila la evolución de la planta: los signos de color podrían deberse a " + lower(top.name()) + ". "
+                    + nz(top.toConfirm(), "")).trim();
         }
-        if (!ev.observation().symptoms().isEmpty()) {
-            return "Los síntomas indicados no coinciden con ningún problema registrado en la base local. Revisa riego, "
-                    + "luz y drenaje y, si los síntomas avanzan, consulta a un especialista en sanidad vegetal.";
+        if ("INSUFICIENTE".equals(ev.id().status()) || "INDETERMINADO".equals(h.status())) return INSUFFICIENT;
+        if ("ESTRES".equals(h.status())) {
+            return "Revisa el riego, la luz y el drenaje: los cambios de color suelen empezar por ahí. Vuelve a fotografiar la planta en unos días.";
         }
-        if (hs == HealthStatus.BUENA) {
-            SpeciesInfo s = ev.identified() ? ev.topSpecies() : null;
-            String care = s == null ? null : firstSentence(s.growingConditions());
-            return "La planta no muestra síntomas: mantén sus cuidados habituales y revísala cada semana."
-                    + (care == null ? "" : " Condiciones recomendadas: " + care);
-        }
-        return "Completa la observación guiada (síntomas o «No veo síntomas») para evaluar el estado de la planta.";
+        String care = ev.kbSpecies() == null ? null : firstSentence(ev.kbSpecies().growingConditions());
+        return "La planta no muestra problemas visibles: mantén sus cuidados habituales y revísala cada semana."
+                + (care == null ? "" : " Cuidados recomendados: " + care);
     }
 
-    private static List<String> recommendations(Evaluation ev, List<AnalysisResult.Cause> causes, HealthStatus hs) {
+    static List<String> recommendations(Evaluation ev, List<AnalysisResult.Cause> cs) {
         List<String> out = new ArrayList<>();
-        if (!causes.isEmpty()) {
-            ProblemInfo p = problem(ev, causes.get(0).knowledgeId());
-            if (p != null) {
-                String prev = firstSentence(p.prevention());
-                if (prev != null) out.add("Prevención (" + p.name() + "): " + prev);
-                if (p.type() == ProblemType.HONGO || p.type() == ProblemType.BACTERIA || p.type() == ProblemType.VIRUS
-                        || p.type() == ProblemType.PLAGA) {
-                    out.add("Aísla la planta de otras cercanas hasta aclarar la causa y retira las partes muy dañadas.");
-                }
-            }
+        ProblemInfo p = cs.isEmpty() ? null : problemById(ev, cs.get(0).knowledgeId());
+        if (p != null) {
+            for (String s : sentences(p.treatment(), 2)) out.add("Manejo (" + p.name() + "): " + s);
+            String prev = firstSentence(p.prevention());
+            if (prev != null) out.add("Prevención: " + prev);
+            if (INFECTIOUS.contains(p.type().name())) out.add("Aísla la planta de otras cercanas y retira las partes muy dañadas.");
+        } else if (!cs.isEmpty()) {
+            out.add("Retira las hojas afectadas, evita mojar el follaje al regar y mejora la ventilación.");
         }
-        List<String> ctx = ev.observation().context();
-        if (ctx.contains("riego_frecuente")) out.add("Deja secar la capa superior del sustrato entre riegos y comprueba que la maceta drena.");
-        if (ctx.contains("sustrato_seco")) out.add("Riega en profundidad cuando el sustrato esté seco y evita ciclos de sequía extrema.");
-        if (ctx.contains("sol_intenso")) out.add("Aclimata la planta al sol de forma gradual y protégela en las horas de más calor.");
-        if (ctx.contains("frio")) out.add("Protege la planta del frío y espera a que rebrote antes de podar lo dañado.");
-        SpeciesInfo s = ev.identified() ? ev.topSpecies() : null;
-        if (s != null && s.growingConditions() != null && out.size() < 4) {
+        SpeciesInfo s = ev.kbSpecies();
+        if (s != null && s.growingConditions() != null && out.size() < 5) {
             out.add("Cuidados de " + lower(s.commonName()) + ": " + firstSentence(s.growingConditions()));
         }
-        if (hs == HealthStatus.BUENA && out.isEmpty()) {
-            out.add("Revisa la planta cada semana, incluido el envés de las hojas.");
+        if (s == null && "PROBABLE".equals(ev.id().status())) {
+            out.add("Consulta la ficha de " + ev.id().candidates().get(0).scientificName() + " en GBIF o POWO para conocer sus cuidados.");
         }
-        return out;
+        if (out.isEmpty()) out.add("Revisa la planta cada semana, incluido el envés de las hojas.");
+        return out.size() > 5 ? List.copyOf(out.subList(0, 5)) : out;
     }
 
-    private static List<String> additionalInfo(Evaluation ev, List<AnalysisResult.Cause> causes, ObservationCatalog catalog) {
-        List<String> out = new ArrayList<>();
-        switch (ev.key().status()) {
-            case INSUFICIENTE -> out.add("Indica la especie si la conoces o describe la planta (porte, tipo y borde de la hoja, flores, frutos).");
-            case INCIERTA -> out.add("Añade rasgos que distingan las especies compatibles: forma y borde de la hoja, flores o frutos.");
-            case PROBABLE -> out.add("Para confirmar la especie, compárala con la ficha botánica o con un ejemplar identificado.");
-            default -> { }
-        }
-        if (!causes.isEmpty() && ev.observation().locations().isEmpty()) {
-            out.add("Indica dónde aparecen los síntomas (hojas viejas, hojas jóvenes, envés, frutos) para distinguir causas.");
-        }
-        if (!causes.isEmpty() && ev.observation().context().isEmpty()) {
-            out.add("Indica el riego y la exposición recientes: ayudan a separar problemas de cultivo de enfermedades.");
-        }
-        return out;
-    }
-
-    private static List<String> requestedPhotos(Evaluation ev) {
+    /** Sugerencias opcionales para mejorar el análisis: siempre sobre las fotos, nunca preguntas sobre síntomas. */
+    static List<String> photoSuggestions(Evaluation ev) {
         List<String> out = new ArrayList<>();
         for (ImageFeatures f : ev.images()) {
-            if (f.qualityIssues().isEmpty()) continue;
-            out.add("Repite la foto " + f.slot() + " (" + f.role().toLowerCase() + "): "
-                    + String.join(" ", f.qualityIssues()).toLowerCase());
+            if (!f.qualityIssues().isEmpty()) out.add("Foto " + f.slot() + ": " + String.join(" ", f.qualityIssues()).toLowerCase());
         }
-        boolean hasSymptomPhoto = ev.images().stream().anyMatch(f -> f.slot() == 3);
-        if (!ev.observation().symptoms().isEmpty() && !hasSymptomPhoto) {
-            out.add("Un primer plano de la zona con síntomas (hueco 3) ayudaría a revisarlos.");
+        for (PhotoCheck c : ev.checks()) {
+            if (!c.isPlant()) out.add("En la foto " + c.slot() + " no se reconoce una planta (parece: "
+                    + AutoAnalysisEngine.ORGAN_ES.getOrDefault(c.organ(), c.organ()) + ").");
+        }
+        if ("INCIERTA".equals(ev.id().status()) || "INSUFICIENTE".equals(ev.id().status())) {
+            out.add("Opcional: una foto más nítida de la flor o de las hojas, o desde otro ángulo, puede mejorar la identificación.");
+        }
+        if (ev.checks().stream().noneMatch(c -> "HOJA".equals(c.organ()))) {
+            out.add("Opcional: una foto cercana de una hoja permite revisar enfermedades con el modelo de hojas.");
         }
         return out;
     }
 
-    /** Avisos de registros incompletos de la base local usados en este análisis (no se ocultan). */
     static List<String> knowledgeNotices(Evaluation ev) {
         List<String> out = new ArrayList<>();
-        SpeciesInfo s = ev.topSpecies();
-        if (s != null) {
-            if (!s.taxonomyVerified()) {
-                out.add("La taxonomía de la ficha de " + s.scientificName() + " aún no se ha verificado con GBIF.");
-            }
-            if (s.sources().isEmpty()) out.add("La ficha de " + s.scientificName() + " no tiene fuentes registradas.");
+        if (ev.kbSpecies() != null && !ev.kbSpecies().taxonomyVerified()) {
+            out.add("La taxonomía de la ficha de " + ev.kbSpecies().scientificName() + " aún no se ha verificado con GBIF.");
         }
-        for (ProblemMatch m : ev.local().problems().stream().limit(4).toList()) {
-            ProblemInfo p = m.problem();
-            List<String> missing = new ArrayList<>();
-            if (blank(p.treatment())) missing.add("tratamiento");
-            if ("ENFERMEDAD".equals(p.kind()) && blank(p.prevention())) missing.add("prevención");
-            if (p.sources().isEmpty()) missing.add("fuentes");
-            if (!missing.isEmpty()) {
-                out.add("La ficha «" + p.name() + "» está incompleta (falta: " + String.join(", ", missing) + ").");
-            }
+        if (!ev.vision().diseaseModelAvailable()) {
+            out.add("El modelo de enfermedades de hoja no está instalado; la salud se evaluó solo con el análisis de color.");
         }
+        if (!ev.rejected().isEmpty()) {
+            out.add("Resultados del modelo de hojas descartados por baja confianza o incoherencia: " + String.join("; ", ev.rejected()) + ".");
+        }
+        out.add("Los modelos de reconocimiento pueden equivocarse. Los resultados son orientativos y no sustituyen la revisión de un especialista.");
         return out;
     }
 
-    private static List<SourceRef> localSources(Evaluation ev) {
-        Map<String, SourceRef> refs = new LinkedHashMap<>();
-        SpeciesInfo s = ev.topSpecies();
-        if (s != null) {
-            String name = s.scientificName();
-            s.sources().forEach(src -> refs.putIfAbsent(src.code() + name, new SourceRef(src.name(),
-                    src.searchLink(name), "BASE_LOCAL", "Referencia registrada en la ficha de " + name)));
+    static List<SourceRef> modelSources(Evaluation ev) {
+        List<SourceRef> refs = new ArrayList<>();
+        refs.add(new SourceRef("Pl@ntNet — modelo MobileNetV4 entrenado con PlantCLEF 2024 (Apache 2.0)",
+                "https://huggingface.co/PlantNet/mobilenetv4-conv-s-plantclef2024", "MODELO", "Identificación de especie"));
+        refs.add(new SourceRef("MobileCLIP-S0 (Apple)", "https://huggingface.co/Xenova/mobileclip_s0", "MODELO",
+                "Tipo de foto y especies no cubiertas por Pl@ntNet"));
+        if (ev.vision().diseaseModelAvailable()) {
+            refs.add(new SourceRef("Modelo de enfermedades de hoja entrenado con PlantVillage (Hughes y Salathé, 2015)",
+                    "https://huggingface.co/onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX", "MODELO",
+                    "Enfermedades de hoja"));
         }
-        for (ProblemMatch m : ev.local().problems().stream().limit(4).toList()) {
-            String term = searchTerm(m.problem().causalAgent(), m.problem().name());
-            for (SourceInfo src : m.problem().sources()) {
-                refs.putIfAbsent(src.code() + term, new SourceRef(src.name(), src.searchLink(term), "BASE_LOCAL",
-                        "Referencia registrada para: " + m.problem().name()));
-            }
-        }
-        Map<String, SourceRef> byUrl = new LinkedHashMap<>();
-        for (SourceRef r : refs.values()) byUrl.putIfAbsent(r.url(), r);
-        List<SourceRef> out = new ArrayList<>(byUrl.values());
-        return out.size() > 8 ? out.subList(0, 8) : out;
+        return refs;
     }
 
-    // ---------------------------------------------------------------- informe rápido
+    static List<SourceRef> localSources(Evaluation ev) {
+        List<SourceRef> refs = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        SpeciesInfo s = ev.kbSpecies();
+        if (s != null) {
+            for (SourceInfo src : s.sources()) {
+                String url = src.searchLink(s.scientificName().replace(" spp.", ""));
+                if (url != null && seen.add(url)) refs.add(new SourceRef(src.name(), url, "BASE_LOCAL", "Ficha de " + s.scientificName()));
+            }
+        }
+        for (ProblemMatch m : ev.problems().stream().limit(4).toList()) {
+            String term = searchTerm(m.problem().causalAgent(), m.problem().name());
+            for (SourceInfo src : m.problem().sources()) {
+                String url = src.searchLink(term);
+                if (url != null && seen.add(url)) refs.add(new SourceRef(src.name(), url, "BASE_LOCAL", "Ficha: " + m.problem().name()));
+            }
+        }
+        List<SourceRef> out = new ArrayList<>(refs.size() > 8 ? refs.subList(0, 8) : refs);
+        out.addAll(modelSources(ev));
+        return out;
+    }
+
+    // ---------------------------------------------------------------- informes
+
+    static String identificationLine(AnalysisResult r) {
+        AnalysisResult.Identification id = r.identification();
+        if (id.candidates().isEmpty()) return "Especie no identificada (información insuficiente)";
+        AnalysisResult.Candidate best = id.candidates().get(0);
+        String name = best.inKnowledgeBase() ? best.commonName() + " (" + best.scientificName() + ")"
+                : best.scientificName() + " (no registrada en la base local)";
+        if ("PROBABLE".equals(id.status())) return "Probablemente " + name;
+        return "Incierta. Posibles: " + String.join(", ", id.candidates().stream()
+                .map(c -> c.inKnowledgeBase() ? c.commonName() + " (" + c.scientificName() + ")" : c.scientificName()).toList());
+    }
 
     static QuickReport quick(AnalysisResult r, List<String> notices) {
         AnalysisResult.Identification id = r.identification();
-        String ident = identificationLine(id);
-        String scientific = id.candidates().isEmpty() ? null : id.candidates().get(0).scientificName();
-        List<String> symptoms = r.symptoms().stream()
-                .map(s -> INDICIO.equals(s.origin()) ? "Indicio de imagen: " + s.description() : s.description()).toList();
-        StringBuilder summary = new StringBuilder();
-        summary.append(id.statusLabel()).append(". ").append(r.health().label()).append(": ")
-                .append(r.health().rationale());
+        String summary = id.statusLabel() + ". " + r.health().label() + ": " + r.health().rationale();
         if (!r.causes().isEmpty()) {
-            AnalysisResult.Cause c = r.causes().get(0);
-            summary.append(SOSPECHADA.equals(c.status()) ? " Enfermedad o problema sospechado: " : " Hipótesis principal: ")
-                    .append(c.name()).append('.');
+            summary += ("SOSPECHADA".equals(r.causes().get(0).status()) ? " Problema sospechado: " : " Posible causa a vigilar: ")
+                    + r.causes().get(0).name() + ".";
         }
-        return new QuickReport(r.analysisId(), Instant.now(), ident, scientific, r.health(), summary.toString(), symptoms,
-                r.causes().size() > 3 ? r.causes().subList(0, 3) : r.causes(), r.mainRecommendation(), r.sources(),
-                notices, id.status(), "Base de conocimiento local VERDANT (sin inteligencia artificial)");
+        return new QuickReport(r.analysisId(), Instant.now(), identificationLine(r),
+                id.candidates().isEmpty() ? null : id.candidates().get(0).scientificName(), r.health(), summary,
+                r.symptoms().stream().map(AnalysisResult.Symptom::description).toList(),
+                r.causes().size() > 3 ? r.causes().subList(0, 3) : r.causes(), r.mainRecommendation(), r.sources(), notices,
+                id.status(), REPORT_METHOD);
     }
 
-    static String identificationLine(AnalysisResult.Identification id) {
-        if (id.candidates().isEmpty()) return "Especie no identificada (información insuficiente)";
-        AnalysisResult.Candidate best = id.candidates().get(0);
-        return switch (id.status()) {
-            case "CONFIRMADA" -> best.commonName() + " (" + best.scientificName() + ") — confirmada";
-            case "PROBABLE" -> "Probablemente " + best.commonName() + " (" + best.scientificName() + ")";
-            default -> "Incierta. Compatibles: " + String.join(", ", id.candidates().stream()
-                    .map(c -> c.commonName() + " (" + c.scientificName() + ")").toList());
-        };
+    private static String suffix(List<SourceInfo> sources) {
+        return sources.isEmpty() ? "" : " (referencias: " + String.join(", ", sources.stream().map(SourceInfo::code).toList()) + ")";
     }
 
-    // ---------------------------------------------------------------- informe completo
-
-    record EvidencePack(Map<String, SourceRef> refsById, Map<String, String> evidenceIdByKnowledgeId) { }
-
-    static EvidencePack evidence(Evaluation ev, List<Evidence> external) {
+    static CompleteReport complete(AnalysisResult r, Evaluation ev, List<Evidence> external, List<SourceStatus> statuses,
+                                   List<String> notices) {
+        SpeciesInfo s = ev.kbSpecies();
         Map<String, SourceRef> refs = new LinkedHashMap<>();
         Map<String, String> byKnowledge = new LinkedHashMap<>();
         int n = 1;
-        SpeciesInfo s = ev.topSpecies();
         if (s != null) {
-            refs.put("S" + n++, new SourceRef("Base local VERDANT — ficha de " + s.scientificName()
-                    + refsSuffix(s.sources()), bestLink(s.sources(), s.scientificName()), "BASE_LOCAL", null));
+            refs.put("S" + n++, new SourceRef("Base local VERDANT — ficha de " + s.scientificName() + suffix(s.sources()),
+                    bestLink(s.sources(), s.scientificName().replace(" spp.", "")), "BASE_LOCAL", null));
         }
-        for (ProblemMatch m : ev.local().problems()) {
-            ProblemInfo p = m.problem();
+        for (ProblemMatch m : ev.problems()) {
             String sid = "S" + n++;
-            byKnowledge.put(p.id(), sid);
-            refs.put(sid, new SourceRef("Base local VERDANT — " + p.name() + refsSuffix(p.sources()),
-                    bestLink(p.sources(), searchTerm(p.causalAgent(), p.name())), "BASE_LOCAL", null));
+            byKnowledge.put(m.problem().id(), sid);
+            refs.put(sid, new SourceRef("Base local VERDANT — " + m.problem().name() + suffix(m.problem().sources()),
+                    bestLink(m.problem().sources(), searchTerm(m.problem().causalAgent(), m.problem().name())), "BASE_LOCAL", null));
         }
         for (Evidence e : external) {
-            refs.put("S" + n++, new SourceRef(e.sourceName() + " — " + e.title().replaceFirst("^[A-Z]+: ", ""), e.url(),
-                    "API", "Consultada en tiempo real durante este análisis"));
+            refs.put("S" + n++, new SourceRef(e.sourceName() + " — " + e.title().replaceFirst("^[A-Z]+: ", ""), e.url(), "API",
+                    "Consultada en tiempo real durante este análisis"));
         }
-        return new EvidencePack(refs, byKnowledge);
-    }
-
-    static CompleteReport complete(AnalysisResult r, Evaluation ev, EvidencePack pack, List<SourceStatus> statuses,
-                                   List<String> notices) {
-        SpeciesInfo s = ev.topSpecies();
-        String characteristics = s == null ? null
-                : trim(nz(s.description(), "") + " " + nz(s.morphology(), "") + " " + nz(s.leaves(), ""), 700);
-        List<CompleteReport.Differential> diff = new ArrayList<>();
-        int i = 0;
-        for (ProblemMatch m : ev.local().problems().stream().limit(5).toList()) {
-            ProblemInfo p = m.problem();
-            AnalysisResult.Cause c = i < r.causes().size() ? r.causes().get(i) : null;
-            String status = c != null && c.knowledgeId().equals(p.id()) ? c.status() : HIPOTESIS;
-            String evidenceFor = c != null && c.knowledgeId().equals(p.id()) ? c.evidence()
-                    : "Síntomas coincidentes: " + String.join(", ", m.matchedTerms()) + ".";
-            String against = nz(toConfirm(m), "");
-            if (!m.linkedToSpecies() && !p.speciesIds().isEmpty() && !ev.kbCandidates().isEmpty()) {
-                against = (against + " La especie identificada no figura entre sus hospedantes registrados.").trim();
-            }
-            diff.add(new CompleteReport.Differential(p.name(), p.type().name(), p.type().label(), p.causalAgent(),
-                    likelihood(m, status), status, evidenceFor, against.isBlank() ? null : against,
-                    citationsFor(p.id(), pack)));
-            i++;
+        for (SourceRef m : modelSources(ev)) refs.put("S" + n++, m);
+        List<CompleteReport.Differential> differential = new ArrayList<>();
+        for (AnalysisResult.Cause c : r.causes()) {
+            String sid = c.knowledgeId() == null ? null : byKnowledge.get(c.knowledgeId());
+            SourceRef ref = sid == null ? null : refs.get(sid);
+            differential.add(new CompleteReport.Differential(c.name(), c.type(), c.typeLabel(), c.causalAgent(), c.likelihood(),
+                    c.status(), c.evidence(), c.toConfirm(), ref == null ? List.of() : List.of("[" + sid + "] " + ref.name())));
         }
         List<String> treatments = new ArrayList<>();
         List<String> prevention = new ArrayList<>();
-        if (!ev.local().problems().isEmpty()) {
-            ProblemInfo top = ev.local().problems().get(0).problem();
-            boolean suspected = !r.causes().isEmpty() && SOSPECHADA.equals(r.causes().get(0).status());
-            List<String> t = new ArrayList<>();
-            addSentences(t, top.treatment(), 4);
-            for (String x : t) treatments.add(suspected ? x : "Si se confirma " + lower(top.name()) + ": " + x);
-            addSentences(prevention, top.prevention(), 3);
+        ProblemInfo top = r.causes().isEmpty() ? null : problemById(ev, r.causes().get(0).knowledgeId());
+        if (top != null) {
+            boolean suspected = "SOSPECHADA".equals(r.causes().get(0).status());
+            for (String x : sentences(top.treatment(), 4)) treatments.add(suspected ? x : "Si se confirma " + lower(top.name()) + ": " + x);
+            prevention.addAll(sentences(top.prevention(), 3));
         }
         if (s != null && s.growingConditions() != null && prevention.size() < 5) {
             prevention.add("Condiciones de cultivo de " + lower(s.commonName()) + ": " + firstSentence(s.growingConditions()));
         }
-        String summary = r.identification().statusLabel() + ": " + identificationLine(r.identification()) + ". "
-                + "Estado: " + r.health().label().toLowerCase() + ". "
-                + (diff.isEmpty() ? (ev.observation().symptoms().isEmpty()
-                        ? "No se indicaron síntomas, por lo que no hay diagnóstico diferencial."
-                        : "Los síntomas indicados no coinciden con ningún problema registrado en la base local.")
-                : (SOSPECHADA.equals(diff.get(0).status()) ? "Problema sospechado: " : "Hipótesis con mayor coincidencia: ")
-                + diff.get(0).name() + ".");
-        String notes = diff.size() > 1
-                ? "Las causas se ordenan por coincidencia de síntomas con las fichas de la base local. Ninguna se da por "
-                + "confirmada: la confirmación requiere examen presencial o análisis de laboratorio."
-                : null;
-        List<SourceRef> bibliography = new ArrayList<>(pack.refsById().values());
-        return new CompleteReport(r.analysisId(), Instant.now(), r.identification(), characteristics, r.health(),
-                r.symptoms(), summary, diff, notes, r.mainRecommendation(), limit(treatments, 5), limit(prevention, 5),
-                r.additionalInfoNeeded(), bibliography, statuses, notices,
-                "Base de conocimiento local VERDANT y fuentes especializadas (sin inteligencia artificial)");
+        String summary = r.identification().statusLabel() + ": " + identificationLine(r) + ". Estado: "
+                + r.health().label().toLowerCase() + ". " + (differential.isEmpty()
+                ? ("INDETERMINADO".equals(r.health().status()) ? "Las fotos no permiten evaluar la salud con seguridad."
+                        : "No se detectaron enfermedades ni plagas en las fotos.")
+                : ("SOSPECHADA".equals(differential.get(0).status()) ? "Problema sospechado: " : "Posible causa a vigilar: ")
+                        + differential.get(0).name() + ".");
+        AnalysisResult.Candidate best = r.identification().candidates().isEmpty() ? null : r.identification().candidates().get(0);
+        String characteristics = s != null
+                ? trim((nz(s.description(), "") + " " + nz(s.morphology(), "") + " " + nz(s.leaves(), "")).trim(), 700)
+                : best != null ? best.scientificName() + ", familia " + best.family() + ". Especie sin ficha en la base local de VERDANT." : null;
+        return new CompleteReport(r.analysisId(), Instant.now(), r.identification(), characteristics, r.health(), r.symptoms(),
+                summary, differential, differential.isEmpty() ? null : "Las enfermedades sospechadas proceden del modelo de hojas "
+                + "y las hipótesis, del análisis de color contrastado con las fichas de la base local. Ninguna se da por confirmada: "
+                + "la confirmación requiere examen presencial o de laboratorio.", r.mainRecommendation(),
+                limit(treatments, 5), limit(prevention, 5), r.requestedPhotos(), List.copyOf(refs.values()), statuses, notices,
+                REPORT_METHOD);
+    }
+
+    /** Términos para la consulta a GBIF y POWO: especie identificada y agentes causales sospechados. */
+    static List<List<String>> externalTerms(Evaluation ev) {
+        List<String> plants = ev.id().candidates().stream().limit(2).map(c -> c.scientificName().replace(" spp.", "")).toList();
+        Set<String> agents = new LinkedHashSet<>();
+        for (ProblemMatch m : ev.problems().stream().limit(3).toList()) {
+            String a = m.problem().causalAgent();
+            if (a != null && a.matches("^[A-Z][a-z]+ [a-z]+.*") && !a.contains(",")) {
+                String[] p = a.split("\\s+");
+                agents.add(p[0] + " " + p[1]);
+            }
+        }
+        return List.of(plants, new ArrayList<>(agents));
     }
 
     // ---------------------------------------------------------------- utilidades
-
-    private static ProblemInfo problem(Evaluation ev, String id) {
-        return ev.local().problems().stream().map(ProblemMatch::problem).filter(p -> p.id().equals(id)).findFirst()
-                .orElse(null);
-    }
-
-    private static String joinTraits(ObservationCatalog catalog, Map<String, String> traits, String... codes) {
-        List<String> parts = new ArrayList<>();
-        for (String c : codes) {
-            String v = traits.get(c);
-            if (v != null) parts.add(catalog.traitLabel(c, v));
-        }
-        return parts.isEmpty() ? null : String.join("; ", parts);
-    }
-
-    private static List<String> citationsFor(String knowledgeId, EvidencePack pack) {
-        String sid = pack.evidenceIdByKnowledgeId().get(knowledgeId);
-        SourceRef ref = sid == null ? null : pack.refsById().get(sid);
-        return ref == null ? List.of() : List.of("[" + sid + "] " + ref.name());
-    }
-
-    private static String refsSuffix(List<SourceInfo> sources) {
-        if (sources.isEmpty()) return "";
-        return " (referencias: " + String.join(", ", sources.stream().map(SourceInfo::code).toList()) + ")";
-    }
 
     /** Término de búsqueda limpio a partir del agente causal: "Fusarium oxysporum (f. sp...)" -> "Fusarium oxysporum". */
     static String searchTerm(String agent, String fallback) {
@@ -548,14 +450,15 @@ final class ResultAssembler {
         return new AnalysisResult.Health(hs.name(), hs.label(), rationale, null);
     }
 
-    private static void addSentences(List<String> target, String text, int max) {
-        if (text == null) return;
-        int added = 0;
+    private static List<String> sentences(String text, int max) {
+        List<String> out = new ArrayList<>();
+        if (text == null) return out;
         for (String s : text.split("(?<=\\.)\\s+")) {
             if (s.isBlank()) continue;
-            target.add(s.trim());
-            if (++added == max) break;
+            out.add(s.trim());
+            if (out.size() == max) break;
         }
+        return out;
     }
 
     static String firstSentence(String text) {
@@ -565,16 +468,16 @@ final class ResultAssembler {
     }
 
     private static List<String> limit(List<String> l, int n) {
-        return l.size() > n ? l.subList(0, n) : l;
-    }
-
-    private static boolean blank(String s) {
-        return s == null || s.isBlank();
+        return l.size() > n ? List.copyOf(l.subList(0, n)) : l;
     }
 
     private static String lower(String s) {
         if (s == null || s.isEmpty()) return s;
         return Character.toLowerCase(s.charAt(0)) + s.substring(1);
+    }
+
+    static String pct(double x) {
+        return Math.round(x * 100) + " %";
     }
 
     static double round(double d) {

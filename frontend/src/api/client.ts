@@ -1,6 +1,6 @@
 import type {
-  AnalysisResult, ApiErrorBody, CompleteReport, KbProblem, KbSource, KbSpecies, Observation, ObservationCatalog, Page,
-  PlatformStatus, QuickReport, SpeciesOption,
+  AnalysisResult, ApiErrorBody, CompleteReport, KbProblem, KbSource, KbSpecies, Page,
+  PlatformStatus, QuickReport,
 } from '../types';
 
 import { localApi, LocalError } from '../engine/localApi';
@@ -53,13 +53,14 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 180_000)
 const httpApi = {
   status: () => request<PlatformStatus>('/api/status', undefined, 15_000),
 
-  analyze: (files: { file: File; slot: number }[], observation: Observation) => {
+  /** Solo se envían las fotografías: el servidor las analiza con los mismos modelos que la edición del navegador. */
+  analyze: (files: { file: File; slot: number }[], onProgress?: (step: string, fraction: number | null) => void) => {
     const form = new FormData();
     for (const f of files) {
       form.append('images', f.file, f.file.name);
       form.append('slots', String(f.slot));
     }
-    form.append('observation', JSON.stringify(observation));
+    onProgress?.('Analizando las fotografías en el servidor', null);
     return request<AnalysisResult>('/api/analyses', { method: 'POST', body: form });
   },
 
@@ -72,8 +73,6 @@ const httpApi = {
   diseases: (q: string, page: number) => request<Page<KbProblem>>(`/api/knowledge/diseases?q=${encodeURIComponent(q)}&page=${page}`),
   pests: (q: string, page: number) => request<Page<KbProblem>>(`/api/knowledge/pests?q=${encodeURIComponent(q)}&page=${page}`),
   sources: () => request<KbSource[]>('/api/knowledge/sources'),
-  observationCatalog: () => request<ObservationCatalog>('/api/knowledge/observation-catalog', undefined, 60_000),
-  speciesIndex: () => request<SpeciesOption[]>('/api/knowledge/species-index', undefined, 60_000),
   stats: () => request<Record<string, number>>('/api/knowledge/stats'),
 };
 

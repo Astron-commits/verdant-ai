@@ -15,7 +15,8 @@ public record VerdantProperties(
         Search search,
         Upload upload,
         Security security,
-        Knowledge knowledge) {
+        Knowledge knowledge,
+        Vision vision) {
 
     /** Límites del análisis local (protección del servidor gratuito). */
     public record Analysis(
@@ -52,5 +53,9 @@ public record VerdantProperties(
             @DefaultValue("false") boolean scheduledSyncEnabled,
             @DefaultValue("0 0 4 * * SUN") String syncCron,
             @DefaultValue("25") int syncBatchSize) {
+    }
+
+    /** Carpeta con los modelos de reconocimiento (scripts/download-models.sh). */
+    public record Vision(@DefaultValue("models") String modelsDir) {
     }
 }

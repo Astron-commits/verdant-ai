@@ -1,4 +1,23 @@
-# VERDANT AI — Informe de desarrollo (v2.1, 9 de diciembre de 2026)
+# VERDANT AI — Informe de desarrollo (v2.2, análisis automático, 9 de diciembre de 2026)
+
+## 1. Qué cambió
+- **Se eliminaron todas las preguntas al usuario**: selector de especie («¿Sabes qué planta es?»), los 10 rasgos morfológicos, los 41 síntomas marcables, la ubicación de los síntomas, el contexto (riego, exterior…), la extensión y la casilla «No veo síntomas». En el backend desaparecen el parámetro `observation` de `POST /api/analyses`, el modelo `Observation`, la clave de rasgos `SpeciesKeyMatcher`, el motor `LocalAnalysisEngine` y los endpoints `/api/knowledge/observation-catalog` y `/api/knowledge/species-index`.
+- **Análisis visual real**: Pl@ntNet MobileNetV4 (PlantCLEF 2024, 7 806 especies), MobileCLIP-S0 (tipo de foto y especies de la base no cubiertas) y MobileNetV2 PlantVillage (enfermedades de hoja). En la web se ejecutan con ONNX Runtime Web en el navegador; en el backend, con ONNX Runtime para Java (`ai.verdant.vision`). Mismo algoritmo de fusión en `analysis.ts` y `AutoAnalysisEngine`.
+- Nueva sección **«ANÁLISIS DE SALUD VEGETAL»** con 6 tarjetas; informes rápido, completo y PDF (≤ 2 páginas) a partir del análisis automático; mensaje acordado cuando las fotos no bastan.
+
+## 2. Pruebas
+- Frontend: 17 pruebas (Vitest) y comprobación de tipos. Backend: 37 pruebas (JUnit), incluida una con los modelos reales.
+- Navegador (Chrome, escritorio 1366 px y móvil 390 px) sobre la compilación estática y sobre la versión con servidor: subir fotos → PLANTEAR → análisis automático (unos 4 s con los modelos ya en caché) → 6 tarjetas → informe rápido → informe completo → PDF descargado (1–2 páginas), sin errores de consola y sin ninguna pregunta de síntomas.
+- Casos comprobados: margaritas (Leucanthemum maximum, probable 94 %, fuera de la base), hoja de manzano con sarna (manzano probable + sarna sospechada con tratamiento de la ficha), hojas de papa con tizón temprano (sospechado), foto de una persona (fotos insuficientes) y hoja de papa de campo que los modelos no reconocen (estado indeterminado, sin diagnóstico inventado).
+
+## 3. Límites conocidos
+- Precisión medida: Pl@ntNet es fiable con plantas completas y flores; MobileCLIP identifica especies por la hoja en ~10 % de los casos; el modelo de hojas, en fotos de campo (PlantDoc), solo pasó los filtros en 39 de 108 fotos y acertó el cultivo en 24 de ellas. El tomate no está en PlantCLEF.
+- La primera visita a la web descarga unos 53 MB de modelos (después quedan en caché).
+- El modelo de hojas solo conoce 14 cultivos y 26 enfermedades; las demás plantas se evalúan con la medición de color (solo hipótesis).
+
+---
+
+# Historial: informe de la versión 2.1 (publicación gratuita)
 
 ## 1. Publicación
 

@@ -34,9 +34,9 @@ class ReportPdfGeneratorTest {
         AnalysisResult.Identification id = new AnalysisResult.Identification("INCIERTA", "Identificación incierta",
                 "x", true, "x", List.of(
                 new AnalysisResult.Candidate("Tomate", "Solanum lycopersicum", "Solanaceae", "Solanum", 0.6,
-                        List.of(), List.of(), true, 1L, false),
+                        List.of(), List.of(), true, 1L, false, "Pl@ntNet"),
                 new AnalysisResult.Candidate("Papa", "Solanum tuberosum", "Solanaceae", "Solanum", 0.3, List.of(),
-                        List.of(), true, 2L, false)), null, null);
+                        List.of(), true, 2L, false, "MobileCLIP")), null, null);
         CompleteReport r = new CompleteReport("12345678-aaaa-bbbb-cccc-1234567890ab", Instant.now(), id,
                 longText(200), new AnalysisResult.Health("ATENCION", "Síntomas que requieren atención", longText(150), 0.6),
                 symptoms, longText(250), diff, longText(150), longText(100), List.of(longText(60), longText(60),

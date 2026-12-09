@@ -15,10 +15,10 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Catálogo de la observación guiada: rasgos morfológicos (clave de identificación),
- * síntomas, ubicaciones y contexto. Los "terms" de cada síntoma son las mismas
- * palabras clave registradas en las fichas de enfermedades y plagas de la base local,
- * de modo que lo que marca el usuario se compara directamente con esas fichas.
+ * Vocabulario de síntomas de la base (antiguo catálogo de la observación guiada, que ya no
+ * se muestra al usuario). Los "terms" de cada síntoma son las mismas palabras clave de las
+ * fichas de enfermedades y plagas; el análisis automático los usa para traducir los
+ * signos de color medidos en las fotos a esas fichas.
  */
 @Component
 public class ObservationCatalog {

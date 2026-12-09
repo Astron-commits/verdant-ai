@@ -21,7 +21,7 @@ export function CompleteReportView({ report }: { report: CompleteReport }) {
         {best ? (
           <>
             <p><strong>{best.commonName}</strong> — <em>{best.scientificName}</em> · {best.family}</p>
-            <ConfidenceBar value={best.confidence} label="Compatibilidad con la ficha" />
+            <ConfidenceBar value={best.confidence} label="Coincidencia visual" />
           </>
         ) : <p className="muted">Especie no identificada.</p>}
         <p className="muted">{report.identification.explanation}</p>
@@ -33,10 +33,10 @@ export function CompleteReportView({ report }: { report: CompleteReport }) {
       <section><h4>3. Evaluación del estado de salud</h4><HealthBadge health={report.health} />
         {report.executiveSummary && <p className="lead-sm">{report.executiveSummary}</p>}
         {report.health.rationale && <p>{report.health.rationale}</p>}</section>
-      <section><h4>4. Síntomas observados</h4>
-        <List items={report.symptoms.map((s) => (s.origin === 'INDICIO_IMAGEN' ? 'Indicio de imagen (sin confirmar): ' : '') + s.description + (s.location ? ` — ${s.location}` : ''))} empty="No se indicaron síntomas." /></section>
+      <section><h4>4. Síntomas detectados</h4>
+        <List items={report.symptoms.map((s) => (s.origin === 'INDICIO_IMAGEN' ? 'Indicio de color (sin confirmar): ' : s.origin === 'DETECTADO_MODELO' ? 'Detectado por el modelo visual: ' : '') + s.description + (s.location ? ` — ${s.location}` : ''))} empty="El análisis automático no detectó síntomas visibles." /></section>
       <section><h4>5–7. Problemas sospechados, diagnóstico diferencial y evidencia</h4>
-        {report.differential.length === 0 ? <p className="muted">No hay problemas registrados en la base local que coincidan con los síntomas indicados.</p> : (
+        {report.differential.length === 0 ? <p className="muted">No hay problemas registrados en la base local que coincidan con lo detectado en las fotografías.</p> : (
           <div className="table-wrap">
             <table className="diff-table">
               <thead><tr><th>Hipótesis</th><th>Tipo</th><th>Probabilidad</th><th>Estado</th><th>Evidencia</th></tr></thead>

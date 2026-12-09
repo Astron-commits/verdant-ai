@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import ai.verdant.analysis.ObservationCatalog;
 import ai.verdant.domain.Disease;
 import ai.verdant.domain.Pest;
 import ai.verdant.domain.Source;
@@ -36,13 +35,11 @@ public class KnowledgeController {
     private final DiseaseRepository diseases;
     private final PestRepository pests;
     private final SourceRepository sources;
-    private final ObservationCatalog catalog;
     private final KnowledgeRetrievalService retrieval;
 
     public KnowledgeController(SpeciesRepository species, DiseaseRepository diseases, PestRepository pests,
-                               SourceRepository sources, ObservationCatalog catalog,
+                               SourceRepository sources,
                                KnowledgeRetrievalService retrieval) {
-        this.catalog = catalog;
         this.retrieval = retrieval;
         this.species = species;
         this.diseases = diseases;
@@ -106,21 +103,6 @@ public class KnowledgeController {
                                      @RequestParam(defaultValue = "0") int page) {
         Page<Pest> p = pests.search(clean(q), PageRequest.of(Math.max(0, page), 12, Sort.by("commonName")));
         return PageDto.of(p, p.getContent().stream().map(KnowledgeController::toDto).toList());
-    }
-
-    /** Catálogo de la observación guiada (rasgos, síntomas, ubicaciones, contexto). */
-    @GetMapping("/observation-catalog")
-    public ObservationCatalog.Catalog observationCatalog() {
-        return catalog.catalog();
-    }
-
-    public record SpeciesOption(long id, String commonName, String scientificName) { }
-
-    /** Lista breve de especies para el selector "¿Sabes qué planta es?". */
-    @GetMapping("/species-index")
-    public List<SpeciesOption> speciesIndex() {
-        return retrieval.allSpecies().stream()
-                .map(s -> new SpeciesOption(s.id(), s.commonName(), s.scientificName())).toList();
     }
 
     public record AuditItem(String kind, String name, List<String> missing) { }

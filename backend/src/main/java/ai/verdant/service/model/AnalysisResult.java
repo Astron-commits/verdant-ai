@@ -30,7 +30,7 @@ public record AnalysisResult(
     public static final String NEEDS_MORE_PHOTOS = "NEEDS_MORE_PHOTOS";
 
     /**
-     * @param status      CONFIRMADA, PROBABLE, INCIERTA o INSUFICIENTE
+     * @param status      PROBABLE, INCIERTA o INSUFICIENTE (el análisis automático nunca confirma)
      * @param explanation por qué se asigna ese estado
      * @param ambiguous   true si hay varias especies compatibles o no hay identificación
      */
@@ -39,13 +39,15 @@ public record AnalysisResult(
                                  Details details) { }
 
     /**
-     * @param confidence  compatibilidad (0-1): proporción de rasgos comparables que coinciden con la ficha
-     * @param keyFeatures rasgos indicados que coinciden con la ficha
-     * @param conflicts   rasgos indicados que contradicen la ficha
+     * @param confidence  coincidencia visual (0-1) calculada a partir de los modelos de reconocimiento
+     * @param keyFeatures evidencias de cada modelo (qué asignó y en qué foto)
+     * @param conflicts   contradicciones detectadas
+     * @param declared    siempre false: el usuario ya no declara la especie
+     * @param source      modelos que proponen la especie (Pl@ntNet, MobileCLIP, modelo de hojas)
      */
     public record Candidate(String commonName, String scientificName, String family, String genus,
                             double confidence, List<String> keyFeatures, List<String> conflicts,
-                            boolean inKnowledgeBase, Long speciesId, boolean declared) { }
+                            boolean inKnowledgeBase, Long speciesId, boolean declared, String source) { }
 
     public record Details(String description, String morphology, String leaves, String flowersFruits,
                           String distribution, String growingConditions, String observedLeaves,
@@ -53,12 +55,12 @@ public record AnalysisResult(
 
     public record Health(String status, String label, String rationale, Double confidence) { }
 
-    /** @param origin REPORTADO (indicado por el usuario) o INDICIO_IMAGEN (medido en la foto, sin confirmar) */
+    /** @param origin DETECTADO_MODELO (modelo de hojas) o INDICIO_IMAGEN (medido en el color de la foto, sin confirmar) */
     public record Symptom(String description, String location, String category, String categoryLabel,
                           String severity, String origin) { }
 
     /**
-     * @param status    SOSPECHADA (varios síntomas indicados coinciden y la especie es hospedante) o HIPOTESIS
+     * @param status    SOSPECHADA (el modelo de hojas reconoce el patrón con alta confianza) o HIPOTESIS (signos de color)
      * @param toConfirm qué comprobar para confirmarla o descartarla
      */
     public record Cause(String name, String type, String typeLabel, String causalAgent, String likelihood,

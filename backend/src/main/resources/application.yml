@@ -59,6 +59,8 @@ verdant:
     analysis-requests-per-minute: ${RATE_LIMIT_ANALYSIS_PER_MINUTE:10}
     api-requests-per-minute: ${RATE_LIMIT_API_PER_MINUTE:120}
     analyses-per-day-per-ip: ${RATE_LIMIT_ANALYSES_PER_DAY:30}
+  vision:
+    models-dir: ${VISION_MODELS_DIR:models}
   knowledge:
     seed-on-startup: ${KNOWLEDGE_SEED_ON_STARTUP:true}
     scheduled-sync-enabled: ${KNOWLEDGE_SCHEDULED_SYNC:false}

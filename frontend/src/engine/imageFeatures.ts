@@ -1,5 +1,5 @@
 // Análisis visual local (port de ImageFeatureExtractor.java): color (HSV), luz y nitidez.
-// No reconoce especies ni enfermedades: produce indicios para confirmar en la observación guiada.
+// No reconoce especies ni enfermedades (de eso se encargan los modelos de vision.ts): mide color, luz y nitidez.
 import type { ImageFeatures, ImageIndicator } from '../types';
 
 export const ANALYSIS_SIZE = 256;
@@ -186,11 +186,11 @@ export function computeFeatures(slot: number, role: string, width: number, heigh
 
 // ------------------------------------------------------------------ navegador
 
-export const ROLES = ['Vista general de la planta', 'Vista cercana de hojas o flores', 'Zona con síntomas o anomalías'];
+export const ROLES = ['Fotografía general de la planta', 'Hojas, flores o frutos de cerca', 'Otro ángulo de la planta'];
 const MIN_DIMENSION = 200;
 const MAX_DIMENSION = 1280;
 
-export interface PreparedPhoto { slot: number; features: ImageFeatures; jpegDataUrl: string }
+export interface PreparedPhoto { slot: number; features: ImageFeatures; jpegDataUrl: string; canvas: HTMLCanvasElement }
 
 function draw(src: CanvasImageSource, sw: number, sh: number, max: number): HTMLCanvasElement {
   const f = Math.min(1, max / Math.max(sw, sh));
@@ -220,5 +220,5 @@ export async function preparePhoto(file: File, slot: number): Promise<PreparedPh
   bmp.close();
   const features = computeFeatures(slot, ROLES[slot - 1], main.width, main.height,
     pixels(draw(main, main.width, main.height, ANALYSIS_SIZE)), pixels(draw(main, main.width, main.height, SHARPNESS_SIZE)));
-  return { slot, features, jpegDataUrl: main.toDataURL('image/jpeg', 0.85) };
+  return { slot, features, jpegDataUrl: main.toDataURL('image/jpeg', 0.85), canvas: main };
 }

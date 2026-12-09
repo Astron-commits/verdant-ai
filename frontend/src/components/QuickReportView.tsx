@@ -15,7 +15,7 @@ export function QuickReportView({ report }: { report: QuickReport }) {
       </div>
       {report.summary && <p className="lead-sm">{report.summary}</p>}
       <span className="label">Síntomas detectados</span>
-      <List items={report.symptoms} empty="No se indicaron síntomas." />
+      <List items={report.symptoms} empty="El análisis automático no detectó síntomas visibles." />
       <span className="label">Posibles causas</span>
       {report.causes.length ? <ul className="causes">{report.causes.map((c) => <CauseItem key={c.name} cause={c} />)}</ul>
         : <p className="muted">Sin causas identificadas.</p>}

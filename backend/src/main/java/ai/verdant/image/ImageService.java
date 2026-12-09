@@ -167,7 +167,7 @@ public class ImageService {
             writer.setOutput(ios);
             ImageWriteParam param = writer.getDefaultWriteParam();
             param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-            param.setCompressionQuality(0.85f);
+            param.setCompressionQuality(0.95f);
             writer.write(null, new IIOImage(img, null, null), param);
         } finally {
             writer.dispose();

@@ -1,11 +1,13 @@
 // Tipos que reflejan las respuestas del backend (ai.verdant.service.model).
 
-export interface SourceRef { name: string; url: string | null; kind: 'API' | 'BASE_LOCAL' | 'VERIFICAR'; note: string | null }
+export interface SourceRef { name: string; url: string | null; kind: 'API' | 'BASE_LOCAL' | 'VERIFICAR' | 'MODELO'; note: string | null }
 export interface Candidate {
   commonName: string; scientificName: string; family: string; genus: string;
   /** Compatibilidad (0-1): proporción de rasgos comparables que coinciden con la ficha. */
   confidence: number; keyFeatures: string[]; conflicts: string[]; inKnowledgeBase: boolean; speciesId: number | null;
   declared: boolean;
+  /** Qué modelo o fuente respalda la candidata (Pl@ntNet, MobileCLIP, modelo de hojas). */
+  source?: string;
 }
 export interface Details {
   description: string | null; morphology: string | null; leaves: string | null; flowersFruits: string | null;
@@ -20,7 +22,7 @@ export type HealthCode = 'BUENA' | 'ESTRES' | 'ATENCION' | 'INDETERMINADO';
 export interface Health { status: HealthCode; label: string; rationale: string | null; confidence: number | null }
 export interface Symptom {
   description: string; location: string | null; category: string; categoryLabel: string; severity: string | null;
-  origin: 'REPORTADO' | 'INDICIO_IMAGEN';
+  origin: 'REPORTADO' | 'INDICIO_IMAGEN' | 'DETECTADO_MODELO';
 }
 export interface Cause {
   name: string; type: string; typeLabel: string; causalAgent: string | null; likelihood: 'ALTA' | 'MEDIA' | 'BAJA';
@@ -78,7 +80,7 @@ export interface KbProblem {
 }
 export interface Page<T> { items: T[]; page: number; totalPages: number; total: number }
 
-// Observación guiada
+// Vocabulario de síntomas de la base (antiguo catálogo de observación; ya no se pregunta al usuario)
 export interface CatalogOption { code: string; label: string }
 export interface CatalogTrait { code: string; label: string; help: string | null; options: CatalogOption[] }
 export interface CatalogSymptom { code: string; label: string; terms: string[]; category: string; severity: string; hint: string | null }
@@ -87,11 +89,21 @@ export interface ObservationCatalog {
   version: number; traits: CatalogTrait[]; symptomGroups: { group: string; items: CatalogSymptom[] }[];
   locations: CatalogTermOption[]; context: CatalogTermOption[]; extent: CatalogOption[];
 }
-export interface SpeciesOption { id: number; commonName: string; scientificName: string }
-export interface Observation {
-  declaredSpeciesId: number | null; traits: Record<string, string>; symptoms: string[]; locations: string[];
-  context: string[]; extent: string | null; noSymptoms: boolean;
+
+// Reconocimiento visual automático (modelos ejecutados en el navegador o en el servidor)
+export type OrganCode = 'HOJA' | 'FLOR' | 'FRUTO' | 'PLANTA' | 'ARBOL' | 'JARDIN' | 'PERSONA' | 'EDIFICIO' | 'ANIMAL' | 'OBJETO' | 'BORROSA';
+export interface ScoredLabel { label: string; prob: number }
+export interface ClefPrediction { species: string; genus: string; family: string; prob: number }
+export interface ClipPrediction { key: string; kb: string | null; es: string | null; prob: number }
+export interface DiseasePrediction { index: number; prob: number }
+export interface PhotoVision {
+  slot: number; organs: { code: OrganCode; prob: number }[]; clef: ClefPrediction[];
+  /** Masa de probabilidad de Pl@ntNet por especie de la base local (nombre científico) y por familia principal. */
+  clefKb: Record<string, number>; topFamily: { family: string; prob: number } | null;
+  clip: ClipPrediction[]; disease: DiseasePrediction | null; diseaseTop3: DiseasePrediction[];
 }
-export const EMPTY_OBSERVATION: Observation = {
-  declaredSpeciesId: null, traits: {}, symptoms: [], locations: [], context: [], extent: null, noSymptoms: false,
-};
+export interface VisualFindings {
+  photos: PhotoVision[]; models: string[]; diseaseModelAvailable: boolean;
+  /** Especies de la base local que Pl@ntNet puede reconocer (las demás se buscan con MobileCLIP). */
+  kbInClef: string[];
+}

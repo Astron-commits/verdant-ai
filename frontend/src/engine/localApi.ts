@@ -1,13 +1,14 @@
 // Edición estática: misma interfaz que el cliente HTTP, pero todo se ejecuta en el navegador.
 // Las fotos nunca salen del dispositivo; los análisis viven en memoria mientras la pestaña está abierta.
 import type {
-  AnalysisResult, ApiErrorBody, CompleteReport, KbProblem, KbSource, KbSpecies, Observation, ObservationCatalog, Page,
-  PlatformStatus, QuickReport, SpeciesOption,
+  AnalysisResult, ApiErrorBody, CompleteReport, KbProblem, KbSource, KbSpecies, Page,
+  PlatformStatus, QuickReport,
 } from '../types';
-import { complete, evaluate, initial, quick, type Evaluation } from './analysis';
+import { complete, evaluate, externalTerms, initial, quick, type Evaluation } from './analysis';
 import { searchExternal } from './external';
 import { preparePhoto } from './imageFeatures';
-import { CATALOG, PROBLEMS, SOURCES, SPECIES, searchLink, type ProblemInfo, type SourceInfo, type SpeciesInfo } from './kb';
+import type { Progress } from './vision';
+import { PROBLEMS, SOURCES, SPECIES, searchLink, type ProblemInfo, type SourceInfo, type SpeciesInfo } from './kb';
 
 export const MAX_FILE_MB = 8;
 const PAGE_SIZE = 12;
@@ -81,14 +82,14 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 
 export const localApi = {
   status: async (): Promise<PlatformStatus> => ({
-    analysisAvailable: true, analysisMode: 'LOCAL_NAVEGADOR',
-    analysisDescription: 'Análisis local de las fotos (color, luz y nitidez) + observación guiada + base de conocimiento botánica, '
-      + 'ejecutado en tu navegador. No se usan servicios de inteligencia artificial y las fotos no se envían a ningún servidor.',
+    analysisAvailable: true, analysisMode: 'AUTOMATICO_NAVEGADOR',
+    analysisDescription: 'Análisis automático de las fotos con modelos de reconocimiento de plantas (Pl@ntNet, MobileCLIP y un modelo '
+      + 'de enfermedades de hoja) ejecutados en tu navegador, contrastado con la base de conocimiento botánica. Las fotos no se envían a ningún servidor.',
     maxFileMb: MAX_FILE_MB, photoRetentionMinutes: 0, analysesPerDayPerIp: 0,
     externalSources: [{ code: 'GBIF', name: 'GBIF — Global Biodiversity Information Facility', enabled: true }],
   }),
 
-  analyze: async (files: { file: File; slot: number }[], observation: Observation): Promise<AnalysisResult> => {
+  analyze: async (files: { file: File; slot: number }[], onProgress?: Progress): Promise<AnalysisResult> => {
     if (files.length === 0) throw invalid(['Debes subir al menos una fotografía de la planta.']);
     if (files.length > 3) throw invalid(['Puedes subir como máximo tres fotografías.']);
     const problems: string[] = [];
@@ -108,7 +109,18 @@ export const localApi = {
     }
     if (problems.length) throw invalid(problems);
     prepared.sort((a, b) => a.slot - b.slot);
-    const ev = evaluate(observation, prepared.map((p) => p.features));
+    let vision;
+    try {
+      const { analyzePhotos } = await import('./vision');
+      vision = await analyzePhotos(prepared.map((p) => ({ slot: p.slot, canvas: p.canvas })), onProgress);
+    } catch (e) {
+      throw new LocalError(503, { code: 'MODELS_UNAVAILABLE', retryable: true,
+        message: 'No se pudieron cargar los modelos de reconocimiento. Comprueba tu conexión a internet y vuelve a intentarlo.',
+        details: [(e as Error).message] });
+    }
+    onProgress?.('Consultando la base de conocimiento botánica', 1);
+    if (typeof location !== 'undefined' && location.search.includes('debug')) (globalThis as Record<string, unknown>).__verdantVision = vision;
+    const ev = evaluate(prepared.map((p) => p.features), vision);
     const id = uuid();
     const result = initial(id, ev);
     analyses.set(id, { result, evaluation: ev, photo: prepared[0]?.jpegDataUrl ?? null });
@@ -127,15 +139,10 @@ export const localApi = {
     requireCompleted(a);
     if (a.complete) return a.complete;
     const ev = a.evaluation;
-    const plants = ev.kbCandidates.slice(0, 2).map((s) => s.scientificName.replace(' spp.', ''));
-    const agents = new Set<string>();
-    for (const m of ev.problems.slice(0, 3)) {
-      const agent = m.problem.causalAgent;
-      if (agent && /^[A-Z][a-z]+ [a-z]+/.test(agent) && !agent.includes(',')) agents.add(agent.split(/\s+/).slice(0, 2).join(' '));
-    }
-    const ext = await searchExternal(plants, [...agents]);
+    const { plants, agents } = externalTerms(ev);
+    const ext = await searchExternal(plants, agents);
     const notices = [...a.result.notices];
-    if (ext.evidence.length === 0 && (plants.length || agents.size)) {
+    if (ext.evidence.length === 0 && (plants.length || agents.length)) {
       notices.push('No se obtuvo información de fuentes externas en este análisis; el informe se basa en la base de conocimiento local.');
     }
     const report = complete(a.result, ev, ext.evidence, ext.statuses, notices);
@@ -169,9 +176,6 @@ export const localApi = {
     p, problemDto),
   sources: async (): Promise<KbSource[]> => [...SOURCES]
     .sort((a, b) => b.reliability - a.reliability || a.name.localeCompare(b.name, 'es')).map((s) => sourceDto(s, null)),
-  observationCatalog: async (): Promise<ObservationCatalog> => CATALOG,
-  speciesIndex: async (): Promise<SpeciesOption[]> => [...SPECIES].sort(byText((s) => s.commonName))
-    .map((s) => ({ id: s.id, commonName: s.commonName, scientificName: s.scientificName })),
   stats: async (): Promise<Record<string, number>> => ({
     species: SPECIES.length, diseases: PROBLEMS.filter((p) => p.kind === 'ENFERMEDAD').length,
     pests: PROBLEMS.filter((p) => p.kind === 'PLAGA').length, sources: SOURCES.length,

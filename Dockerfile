@@ -16,6 +16,7 @@ COPY backend/pom.xml ./
 RUN mvn -q -B dependency:go-offline
 COPY backend/src ./src
 COPY --from=frontend /app/frontend/dist ./src/main/resources/static
+RUN rm -rf src/main/resources/static/models src/main/resources/static/ort
 RUN mvn -q -B -DskipTests package
 
 # 3) Ejecución
@@ -23,9 +24,14 @@ FROM eclipse-temurin:21-jre
 RUN useradd --system --create-home --uid 10001 verdant
 WORKDIR /app
 COPY --from=backend /app/backend/target/verdant-ai.jar /app/verdant-ai.jar
+# Modelos de reconocimiento visual (Pl@ntNet, MobileCLIP y modelo de hojas PlantVillage con revisión fijada)
+COPY --from=frontend /app/frontend/public/models /app/models
+ADD https://huggingface.co/onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX/resolve/95110a1ffcc188d1b5a36524d52e303e40c2403d/onnx/model_fp16.onnx /app/models/plant-disease-mnv2-fp16.onnx
+RUN chmod -R a+r /app/models
 USER verdant
 ENV PORT=8080 \
     DB_PROFILE=postgres \
+    VISION_MODELS_DIR=/app/models \
     FORWARD_HEADERS_STRATEGY=framework \
     JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -Djava.awt.headless=true"
 EXPOSE 8080

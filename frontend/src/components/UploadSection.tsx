@@ -2,17 +2,16 @@ import { useEffect, useState } from 'react';
 import { STATIC_MODE } from '../api/client';
 import { validateImageFile } from '../lib/validation';
 import { compressIfNeeded } from '../lib/imageResize';
-import { EMPTY_OBSERVATION, type ApiErrorBody, type Observation, type PlatformStatus } from '../types';
+import type { ApiErrorBody, PlatformStatus } from '../types';
 import { UploadSlot, type SlotImage } from './UploadSlot';
 import { LeafZoomIcon, PlantIcon, SymptomIcon } from './icons';
 import { ErrorBox } from './ErrorBox';
 import { AnalysisProgress } from './AnalysisProgress';
-import { ObservationForm } from './ObservationForm';
 
 const SLOTS = [
-  { title: 'Vista general de la planta', hint: 'La planta completa, con buena luz.', icon: <PlantIcon /> },
-  { title: 'Hojas o flores de cerca', hint: 'Un primer plano nítido del haz o de una flor.', icon: <LeafZoomIcon /> },
-  { title: 'Zona con síntomas', hint: 'Manchas, cambios de color o cualquier anomalía.', icon: <SymptomIcon /> },
+  { title: 'Fotografía general', hint: 'La planta completa, con buena luz natural.', icon: <PlantIcon /> },
+  { title: 'Hojas, flores o frutos de cerca', hint: 'Un primer plano nítido de una hoja, una flor o un fruto.', icon: <LeafZoomIcon /> },
+  { title: 'Otro ángulo (opcional)', hint: 'La planta desde otro lado, si lo consideras necesario.', icon: <SymptomIcon /> },
 ];
 
 interface Props {
@@ -20,13 +19,13 @@ interface Props {
   busy: boolean;
   error: ApiErrorBody | null;
   resetKey: number;
-  onSubmit: (files: { file: File; slot: number }[], observation: Observation) => void;
+  progress: { step: string; fraction: number | null } | null;
+  onSubmit: (files: { file: File; slot: number }[]) => void;
 }
 
-export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props) {
+export function UploadSection({ status, busy, error, resetKey, progress, onSubmit }: Props) {
   const [images, setImages] = useState<(SlotImage | null)[]>([null, null, null]);
   const [errors, setErrors] = useState<(string | null)[]>([null, null, null]);
-  const [observation, setObservation] = useState<Observation>(EMPTY_OBSERVATION);
   const maxMb = status?.maxFileMb ?? 8;
 
   useEffect(() => {
@@ -35,7 +34,6 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
       return [null, null, null];
     });
     setErrors([null, null, null]);
-    setObservation(EMPTY_OBSERVATION);
   }, [resetKey]);
 
   const select = async (i: number, file: File) => {
@@ -67,8 +65,8 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
       <div className="container">
         <div className="section-head">
           <h2>Observa tu planta</h2>
-          <p>Sube hasta tres fotografías y responde a la observación guiada. VERDANT analiza la luz, el color y la nitidez
-            de cada foto y compara lo que describes con su base botánica.</p>
+          <p>Sube hasta tres fotografías y pulsa PLANTEAR. VERDANT reconoce la especie, revisa las hojas en busca de
+            enfermedades y mide los cambios de color, y lo contrasta con su base botánica. No tienes que describir nada.</p>
         </div>
 
         <div className="slots">
@@ -78,13 +76,11 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
           ))}
         </div>
 
-        <ObservationForm value={observation} disabled={busy} onChange={setObservation} />
-
         <div className="submit-row">
           {STATIC_MODE ? (
             <p className="privacy-note">
-              🔒 Tus fotografías no salen de tu dispositivo: se analizan dentro de tu navegador y no se envían a ningún
-              servidor. Se descartan al cerrar o recargar la página.
+              🔒 Tus fotografías no salen de tu dispositivo: los modelos de reconocimiento se ejecutan dentro de tu navegador.
+              La primera vez se descargan unos 53 MB de modelos; después quedan guardados en el navegador.
             </p>
           ) : (
             <p className="privacy-note">
@@ -94,26 +90,24 @@ export function UploadSection({ status, busy, error, resetKey, onSubmit }: Props
             </p>
           )}
           {busy ? (
-            <AnalysisProgress />
+            <AnalysisProgress progress={progress} />
           ) : (
             <>
               <button className="btn btn-primary btn-xl" disabled={selected.length === 0 || unavailable}
-                onClick={() => onSubmit(selected, observation)}>
+                onClick={() => onSubmit(selected)}>
                 PLANTEAR
               </button>
               <p className="submit-hint">
                 {selected.length === 0
                   ? 'Añade al menos una fotografía para comenzar. No es obligatorio subir las tres.'
-                  : `${selected.length} de 3 fotografías listas.`
-                    + (Object.keys(observation.traits).length === 0 && !observation.declaredSpeciesId
-                      ? ' Sin especie ni rasgos, VERDANT no podrá identificar la planta.' : '')}
+                  : `${selected.length} de 3 fotografías listas. Pulsa PLANTEAR y el análisis empezará automáticamente.`}
               </p>
             </>
           )}
           {unavailable && (
             <p className="config-warning">El análisis no está disponible en este momento. Inténtalo más tarde.</p>
           )}
-          {error && !busy && <ErrorBox error={error} onRetry={selected.length ? () => onSubmit(selected, observation) : undefined} />}
+          {error && !busy && <ErrorBox error={error} onRetry={selected.length ? () => onSubmit(selected) : undefined} />}
         </div>
       </div>
     </section>

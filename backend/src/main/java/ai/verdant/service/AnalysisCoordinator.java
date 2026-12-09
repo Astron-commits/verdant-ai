@@ -4,9 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -22,33 +20,35 @@ import com.github.benmanes.caffeine.cache.Cache;
 
 import ai.verdant.analysis.ImageFeatureExtractor;
 import ai.verdant.analysis.ImageFeatures;
-import ai.verdant.analysis.Observation;
-import ai.verdant.analysis.ObservationCatalog;
 import ai.verdant.config.VerdantProperties;
 import ai.verdant.domain.Analysis;
 import ai.verdant.domain.HealthStatus;
 import ai.verdant.image.ImageService;
 import ai.verdant.image.PreparedImage;
-import ai.verdant.knowledge.KnowledgeSnapshots.ProblemMatch;
 import ai.verdant.pdf.ReportPdfGenerator;
 import ai.verdant.repository.AnalysisRepository;
 import ai.verdant.search.ExternalSearchService;
-import ai.verdant.service.LocalAnalysisEngine.Evaluation;
+import ai.verdant.service.AutoAnalysisEngine.Evaluation;
 import ai.verdant.service.model.AnalysisResult;
 import ai.verdant.service.model.CompleteReport;
 import ai.verdant.service.model.QuickReport;
 import ai.verdant.service.model.SourceRef;
+import ai.verdant.vision.VisionAnalyzer;
+import ai.verdant.vision.VisualFindings;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Coordinación del análisis de VERDANT AI (sin servicios de inteligencia artificial externos).
+ * Coordinación del análisis automático de VERDANT AI. El usuario solo sube las fotos: no se le pregunta por
+ * síntomas, enfermedades ni rasgos. Sin servicios de inteligencia artificial externos (ni Gemini ni DeepSeek):
+ * los modelos abiertos se ejecutan en este mismo servidor.
  *
  * <pre>
  * 1. Se validan y normalizan las fotografías (solo en memoria).
- * 2. Se calculan rasgos de imagen locales: vegetación, amarilleo, zonas oscuras o blanquecinas, nitidez y luz.
- * 3. Clave de identificación: rasgos indicados por el usuario vs. fichas de la base botánica.
- * 4. Síntomas indicados vs. enfermedades y plagas registradas (con sus fuentes).
- * 5. Estado de salud, causas (sospechada / hipótesis) y recomendaciones de las fichas.
+ * 2. Se miden color, luz y nitidez de cada foto.
+ * 3. Reconocimiento visual (ONNX Runtime): Pl@ntNet (especie), MobileCLIP (tipo de foto) y modelo de hojas
+ *    PlantVillage (enfermedades).
+ * 4. Fusión de resultados con filtros de confianza y coherencia, y consulta de la base de conocimiento.
+ * 5. Estado de salud, síntomas detectados, diagnóstico probable y recomendaciones de las fichas.
  * 6. (Informe completo) Consulta de fuentes especializadas (GBIF, POWO) y PDF.
  * </pre>
  */
@@ -59,8 +59,8 @@ public class AnalysisCoordinator {
 
     private final ImageService images;
     private final ImageFeatureExtractor features;
-    private final LocalAnalysisEngine engine;
-    private final ObservationCatalog catalog;
+    private final AutoAnalysisEngine engine;
+    private final VisionAnalyzer vision;
     private final ExternalSearchService externalSearch;
     private final AnalysisRepository repo;
     private final ReportPdfGenerator pdf;
@@ -71,13 +71,13 @@ public class AnalysisCoordinator {
     private final AtomicInteger today = new AtomicInteger();
     private volatile LocalDate day = LocalDate.now(ZoneOffset.UTC);
 
-    public AnalysisCoordinator(ImageService images, ImageFeatureExtractor features, LocalAnalysisEngine engine,
-                               ExternalSearchService externalSearch, AnalysisRepository repo, ReportPdfGenerator pdf,
+    public AnalysisCoordinator(ImageService images, ImageFeatureExtractor features, AutoAnalysisEngine engine,
+                               VisionAnalyzer vision, ExternalSearchService externalSearch, AnalysisRepository repo, ReportPdfGenerator pdf,
                                ObjectMapper mapper, Cache<String, byte[]> photoCache, VerdantProperties props) {
         this.images = images;
         this.features = features;
         this.engine = engine;
-        this.catalog = engine.catalog();
+        this.vision = vision;
         this.externalSearch = externalSearch;
         this.repo = repo;
         this.pdf = pdf;
@@ -89,8 +89,7 @@ public class AnalysisCoordinator {
 
     // ------------------------------------------------------------------ PLANTEAR
 
-    public AnalysisResult analyze(List<MultipartFile> files, List<Integer> slotNumbers, String observationJson) {
-        Observation observation = parseObservation(observationJson);
+    public AnalysisResult analyze(List<MultipartFile> files, List<Integer> slotNumbers) {
         countDaily();
         boolean acquired;
         try {
@@ -105,15 +104,15 @@ public class AnalysisCoordinator {
         try {
             List<PreparedImage> prepared = images.prepare(files, slotNumbers);
             List<ImageFeatures> imageFeatures = features.extract(prepared);
-            AnalysisInput input = new AnalysisInput(observation, imageFeatures);
-            Evaluation ev = engine.evaluate(input);
+            VisualFindings findings = vision.analyze(prepared);
+            Evaluation ev = engine.evaluate(imageFeatures, findings);
             String id = UUID.randomUUID().toString();
-            AnalysisResult result = ResultAssembler.initial(id, Instant.now(), ev, catalog);
+            AnalysisResult result = ResultAssembler.initial(id, Instant.now(), ev);
 
             Analysis a = new Analysis();
             a.setId(id);
             a.setImageHash(ImageService.fingerprint(prepared));
-            a.setInputJson(mapper.writeValueAsString(new AnalysisInput(ev.observation(), imageFeatures)));
+            a.setInputJson(mapper.writeValueAsString(new AnalysisInput(imageFeatures, findings)));
             a.setResultJson(mapper.writeValueAsString(result));
             a.setHealthStatus(HealthStatus.valueOf(result.health().status()));
             a.setSymptomsObserved(result.symptoms().stream().map(AnalysisResult.Symptom::description)
@@ -131,16 +130,6 @@ public class AnalysisCoordinator {
             return result;
         } finally {
             slots.release();
-        }
-    }
-
-    private Observation parseObservation(String json) {
-        if (json == null || json.isBlank()) return Observation.empty();
-        if (json.length() > 8_000) throw new IllegalArgumentException("Observación demasiado larga");
-        try {
-            return mapper.readValue(json, Observation.class).sanitized(catalog);
-        } catch (RuntimeException e) {
-            throw new IllegalArgumentException("Observación no válida");
         }
     }
 
@@ -185,26 +174,22 @@ public class AnalysisCoordinator {
         if (a.getCompleteReportJson() != null) return mapper.readValue(a.getCompleteReportJson(), CompleteReport.class);
         AnalysisResult r = mapper.readValue(a.getResultJson(), AnalysisResult.class);
         requireCompleted(r);
-        Evaluation ev = engine.evaluate(mapper.readValue(a.getInputJson(), AnalysisInput.class));
-
-        List<String> plants = new ArrayList<>();
-        ev.kbCandidates().stream().limit(2).forEach(s -> plants.add(s.scientificName().replace(" spp.", "")));
-        Set<String> agents = new LinkedHashSet<>();
-        for (ProblemMatch m : ev.local().problems().stream().limit(3).toList()) {
-            String agent = m.problem().causalAgent();
-            if (agent != null && agent.matches("^[A-Z][a-z]+ [a-z]+.*") && !agent.contains(",")) {
-                agents.add(agent.split("\\s+")[0] + " " + agent.split("\\s+")[1]);
-            }
+        AnalysisInput input = mapper.readValue(a.getInputJson(), AnalysisInput.class);
+        if (input.vision() == null) {
+            throw new ReportNotReadyException("Este análisis se hizo con una versión anterior. Vuelve a subir las fotos y pulsa PLANTEAR.");
         }
-        ExternalSearchService.Outcome ext = externalSearch.search(plants, new ArrayList<>(agents));
-        ResultAssembler.EvidencePack pack = ResultAssembler.evidence(ev, ext.evidence());
+        Evaluation ev = engine.evaluate(input.images(), input.vision());
+        List<List<String>> terms = ResultAssembler.externalTerms(ev);
+        List<String> plants = terms.get(0);
+        List<String> agents = terms.get(1);
+        ExternalSearchService.Outcome ext = externalSearch.search(plants, agents);
 
         List<String> notices = new ArrayList<>(r.notices());
         if (ext.evidence().isEmpty() && (!plants.isEmpty() || !agents.isEmpty())) {
             notices.add("No se obtuvo información de fuentes externas en este análisis; el informe se basa en la "
                     + "base de conocimiento local.");
         }
-        CompleteReport c = ResultAssembler.complete(r, ev, pack, ext.statuses(), notices);
+        CompleteReport c = ResultAssembler.complete(r, ev, ext.evidence(), ext.statuses(), notices);
         a.setCompleteReportJson(mapper.writeValueAsString(c));
         a.setSourcesUsed(sourcesText(c.bibliography()));
         repo.save(a);

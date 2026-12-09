@@ -36,6 +36,7 @@ const KIND_LABEL: Record<string, string> = {
   API: 'Consultada en tiempo real',
   BASE_LOCAL: 'Referencia de la base VERDANT',
   VERIFICAR: 'Enlace para verificar',
+  MODELO: 'Modelo de reconocimiento visual',
 };
 
 export function SourceList({ sources }: { sources: SourceRef[] }) {

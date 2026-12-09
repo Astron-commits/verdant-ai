@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, errorBody } from './api/client';
-import type { AnalysisResult, ApiErrorBody, Observation, PlatformStatus } from './types';
+import type { AnalysisResult, ApiErrorBody, PlatformStatus } from './types';
 import { PhotoBand } from './components/PhotoBand';
 import { MARGARITAS } from './components/photos';
 import { Header, type View } from './components/Header';
@@ -20,6 +20,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiErrorBody | null>(null);
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [progress, setProgress] = useState<{ step: string; fraction: number | null } | null>(null);
   const [resetKey, setResetKey] = useState(0);
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -38,18 +39,20 @@ export default function App() {
     else setTimeout(() => scrollTo(anchor ?? 'inicio'), 30);
   };
 
-  const submit = async (files: { file: File; slot: number }[], observation: Observation) => {
+  const submit = async (files: { file: File; slot: number }[]) => {
     setBusy(true);
     setError(null);
     setResult(null);
+    setProgress(null);
     try {
-      const r = await api.analyze(files, observation);
+      const r = await api.analyze(files, (step, fraction) => setProgress({ step, fraction }));
       setResult(r);
       setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
     } catch (e) {
       setError(errorBody(e) ?? { code: 'UNKNOWN', message: 'Error inesperado.', retryable: true });
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
 
@@ -68,7 +71,7 @@ export default function App() {
         {view === 'home' ? (
           <>
             <Hero onAnalyze={() => scrollTo('observa')} />
-            <UploadSection status={status} busy={busy} error={error} resetKey={resetKey} onSubmit={submit} />
+            <UploadSection status={status} busy={busy} error={error} resetKey={resetKey} progress={progress} onSubmit={submit} />
             <section className="section band-section" aria-label="Qué verás después de PLANTEAR">
               <div className="container">
                 <PhotoBand photo={MARGARITAS} eyebrow="Después de PLANTEAR" title="Resultados honestos, paso a paso">
@@ -85,7 +88,7 @@ export default function App() {
             {result && (
               <section className="section results" ref={resultsRef} id="resultados">
                 <div className="container">
-                  <div className="section-head"><h2>Resultados del análisis</h2></div>
+                  <div className="section-head"><h2>ANÁLISIS DE SALUD VEGETAL</h2><p>Resultado automático a partir de tus fotografías y de la base botánica de VERDANT.</p></div>
                   <Results result={result} onAddPhotos={() => scrollTo('observa')} />
                   {result.status === 'COMPLETED' && (
                     <ReportOptions key={result.analysisId} analysisId={result.analysisId} onNewAnalysis={newAnalysis} />

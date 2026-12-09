@@ -21,8 +21,8 @@ import ai.verdant.image.PreparedImage;
  * y brillo (HSV) para estimar la proporción de vegetación, de tonos amarillos y de
  * zonas marrones o blanquecinas sobre las hojas, cuenta manchas aisladas y mide la
  * nitidez y la luz. No es un modelo de reconocimiento: no reconoce especies ni
- * enfermedades. Sus resultados se presentan como "indicios" para que el usuario los
- * confirme en la observación guiada.
+ * enfermedades (de eso se encargan los modelos de ai.verdant.vision). Sus resultados se
+ * presentan como "indicios" de color, sin confirmar.
  */
 @Component
 public class ImageFeatureExtractor {

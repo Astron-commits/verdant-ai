@@ -68,6 +68,12 @@
         </dependency>
 
         <!-- PDF: OpenPDF (LGPL 2.1 / MPL 2.0) -->
+        <!-- Reconocimiento visual local (mismos modelos ONNX que la edición del navegador) -->
+        <dependency>
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>1.32.0</version>
+        </dependency>
         <dependency>
             <groupId>com.github.librepdf</groupId>
             <artifactId>openpdf</artifactId>

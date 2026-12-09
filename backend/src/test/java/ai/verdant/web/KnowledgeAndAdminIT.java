@@ -39,19 +39,17 @@ class KnowledgeAndAdminIT {
     void estadoIndicaAnalisisLocalSinDatosSensibles() throws Exception {
         mvc.perform(get("/api/status"))
                 .andExpect(jsonPath("$.analysisAvailable").value(true))
-                .andExpect(jsonPath("$.analysisMode").value("LOCAL"))
+                .andExpect(jsonPath("$.analysisMode").value("AUTOMATICO_SERVIDOR"))
                 .andExpect(jsonPath("$.adminToken").doesNotExist());
         String body = mvc.perform(get("/api/status")).andReturn().getResponse().getContentAsString();
         org.assertj.core.api.Assertions.assertThat(body).doesNotContain("secreto-de-prueba");
     }
 
     @Test
-    void catalogoDeObservacionYAuditoria() throws Exception {
-        mvc.perform(get("/api/knowledge/observation-catalog"))
-                .andExpect(jsonPath("$.traits.length()").value(10))
-                .andExpect(jsonPath("$.symptomGroups[0].items[0].code").value("manchas_concentricas"));
-        mvc.perform(get("/api/knowledge/species-index"))
-                .andExpect(jsonPath("$.length()").value(org.hamcrest.Matchers.greaterThanOrEqualTo(25)));
+    void sinCuestionarioDeSintomasYAuditoria() throws Exception {
+        // El cuestionario de observación y el selector de especie se eliminaron: el análisis es automático.
+        mvc.perform(get("/api/knowledge/observation-catalog")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/knowledge/species-index")).andExpect(status().isNotFound());
         mvc.perform(get("/api/knowledge/audit"))
                 .andExpect(jsonPath("$.species").value(org.hamcrest.Matchers.greaterThanOrEqualTo(25)))
                 .andExpect(jsonPath("$.incomplete").isArray());

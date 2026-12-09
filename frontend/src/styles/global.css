@@ -125,6 +125,7 @@ em { font-style: italic; }
 @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .progress-bar { width: 100%; height: 4px; background: var(--light); border-radius: 4px; overflow: hidden; }
 .progress-bar span { display: block; width: 35%; height: 100%; background: var(--leaf); border-radius: 4px; animation: slide 1.6s ease-in-out infinite; }
+.progress-bar.determinate span { animation: none; transition: width .3s ease; }
 @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 
 .error-box { background: #FBEDE8; color: #6E2E1D; border: 1px solid #F0CFC4; border-radius: var(--radius-sm); padding: .9em 1.2em; text-align: left; max-width: 760px; width: 100%; }
@@ -306,22 +307,7 @@ em { font-style: italic; }
   .btn-xl { width: 100%; }
 }
 
-/* ---- Observación guiada (v2) ---- */
-.observation { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; margin: 28px 0 8px; box-shadow: var(--shadow); }
-.observation-intro h3 { margin: 0 0 4px; }
-.obs-step { border-top: 1px solid var(--line); padding: 14px 0 6px; }
-.obs-step summary { cursor: pointer; font-weight: 650; color: var(--forest); display: flex; align-items: center; gap: 10px; list-style: none; }
-.obs-step summary::-webkit-details-marker { display: none; }
-.obs-num { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--light); color: var(--forest); font-size: .85rem; }
-.obs-count { margin-left: auto; font-size: .8rem; font-weight: 500; color: var(--muted); background: var(--beige); border-radius: 999px; padding: 2px 10px; }
-.obs-label { font-size: .9rem; font-weight: 600; margin: 12px 0 6px; color: var(--ink); }
-.obs-select { width: 100%; max-width: 520px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--beige); font: inherit; color: var(--ink); }
-.traits { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); column-gap: 24px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--line); background: var(--beige); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: .84rem; cursor: pointer; transition: background .15s, border-color .15s; text-align: left; }
-.chip:hover:not(:disabled) { border-color: var(--leaf); }
-.chip.on { background: var(--forest); border-color: var(--forest); color: var(--white); }
-.chip:disabled { opacity: .6; cursor: default; }
+/* ---- Análisis automático ---- */
 .id-status { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
 .id-status p { margin: 0; }
 .id-badge { align-self: flex-start; font-size: .8rem; font-weight: 650; border-radius: 999px; padding: 3px 12px; }
@@ -333,4 +319,3 @@ em { font-style: italic; }
 .symptoms.indicators li p:first-child { color: var(--earth); }
 .image-metrics { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
 .image-metrics p { margin: 2px 0; }
-@media (max-width: 640px) { .observation { padding: 18px 16px; } .traits { grid-template-columns: 1fr; } .chip { font-size: .8rem; } }

@@ -15,6 +15,7 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import ai.verdant.vision.VisionUnavailableException;
 import ai.verdant.service.ServiceBusyException;
 import ai.verdant.image.ImageValidationException;
 import ai.verdant.service.AnalysisNotFoundException;
@@ -48,6 +49,14 @@ public class GlobalExceptionHandler {
     ResponseEntity<ApiError> busy(ServiceBusyException e) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).header("Retry-After", "20")
                 .body(ApiError.of("BUSY", e.getMessage(), true));
+    }
+
+    @ExceptionHandler(VisionUnavailableException.class)
+    ResponseEntity<ApiError> models(VisionUnavailableException e) {
+        log.warn("Modelos de reconocimiento no disponibles: {}", e.getMessage());
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(ApiError.of("MODELS_UNAVAILABLE",
+                "Los modelos de reconocimiento visual no están disponibles en este servidor. "
+                        + "El administrador debe instalarlos con scripts/download-models.sh.", true));
     }
 
     @ExceptionHandler(AnalysisNotFoundException.class)

@@ -14,7 +14,7 @@ export function About({ onOpenBase }: { onOpenBase: () => void }) {
         </p>
         <div className="pillars">
           <div><strong>Base botánica abierta</strong><span>Especies, enfermedades y plagas con fuentes registradas y actualizables.</span></div>
-          <div><strong>Análisis transparente</strong><span>Sin inteligencia artificial externa: cada resultado se explica con la ficha botánica y la fuente de la que procede.</span></div>
+          <div><strong>Análisis transparente</strong><span>Modelos abiertos de reconocimiento visual que funcionan en tu navegador (sin Gemini ni DeepSeek): cada resultado indica qué modelo lo propuso, la ficha botánica y la fuente de la que procede.</span></div>
           <div><strong>Educación ambiental</strong><span>Lenguaje claro para que cualquiera cuide mejor sus plantas.</span></div>
         </div>
         <PhotoBand photo={HOJAS_ROJIZAS} eyebrow="Y después del informe" title="Observar es el primer paso para cuidar" reverse dark>

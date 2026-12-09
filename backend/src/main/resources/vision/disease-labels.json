@@ -1,0 +1,350 @@
+{
+ "model": {
+  "url": "https://huggingface.co/onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX/resolve/95110a1ffcc188d1b5a36524d52e303e40c2403d/onnx/model_fp16.onnx",
+  "name": "MobileNetV2 PlantVillage (onnx-community/mobilenet_v2_1.0_224-plant-disease-identification-ONNX)"
+ },
+ "labels": [
+  {
+   "crop": "apple",
+   "cropEs": "Manzano",
+   "kbSpecies": "Malus domestica",
+   "family": "Rosaceae",
+   "name": "Sarna del manzano",
+   "healthy": false,
+   "kbProblem": "Sarna del manzano"
+  },
+  {
+   "crop": "apple",
+   "cropEs": "Manzano",
+   "kbSpecies": "Malus domestica",
+   "family": "Rosaceae",
+   "name": "Podredumbre negra del manzano (Botryosphaeria obtusa)",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "apple",
+   "cropEs": "Manzano",
+   "kbSpecies": "Malus domestica",
+   "family": "Rosaceae",
+   "name": "Roya del manzano y el enebro (Gymnosporangium)",
+   "healthy": false,
+   "kbProblem": "Roya (general)"
+  },
+  {
+   "crop": "apple",
+   "cropEs": "Manzano",
+   "kbSpecies": "Malus domestica",
+   "family": "Rosaceae",
+   "name": "Hoja de manzano sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "blueberry",
+   "cropEs": "Arándano",
+   "kbSpecies": null,
+   "family": "Ericaceae",
+   "name": "Hoja de arándano sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "cherry",
+   "cropEs": "Cerezo",
+   "kbSpecies": null,
+   "family": "Rosaceae",
+   "name": "Oídio del cerezo",
+   "healthy": false,
+   "kbProblem": "Oídio"
+  },
+  {
+   "crop": "cherry",
+   "cropEs": "Cerezo",
+   "kbSpecies": null,
+   "family": "Rosaceae",
+   "name": "Hoja de cerezo sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "corn",
+   "cropEs": "Maíz",
+   "kbSpecies": "Zea mays",
+   "family": "Poaceae",
+   "name": "Mancha gris de la hoja del maíz (Cercospora)",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "corn",
+   "cropEs": "Maíz",
+   "kbSpecies": "Zea mays",
+   "family": "Poaceae",
+   "name": "Roya común del maíz",
+   "healthy": false,
+   "kbProblem": "Roya (general)"
+  },
+  {
+   "crop": "corn",
+   "cropEs": "Maíz",
+   "kbSpecies": "Zea mays",
+   "family": "Poaceae",
+   "name": "Tizón norteño de la hoja del maíz",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "corn",
+   "cropEs": "Maíz",
+   "kbSpecies": "Zea mays",
+   "family": "Poaceae",
+   "name": "Hoja de maíz sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "grape",
+   "cropEs": "Vid",
+   "kbSpecies": "Vitis vinifera",
+   "family": "Vitaceae",
+   "name": "Podredumbre negra de la vid",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "grape",
+   "cropEs": "Vid",
+   "kbSpecies": "Vitis vinifera",
+   "family": "Vitaceae",
+   "name": "Yesca de la vid",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "grape",
+   "cropEs": "Vid",
+   "kbSpecies": "Vitis vinifera",
+   "family": "Vitaceae",
+   "name": "Mancha foliar de la vid (Isariopsis)",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "grape",
+   "cropEs": "Vid",
+   "kbSpecies": "Vitis vinifera",
+   "family": "Vitaceae",
+   "name": "Hoja de vid sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "orange",
+   "cropEs": "Naranjo",
+   "kbSpecies": null,
+   "family": "Rutaceae",
+   "name": "Enverdecimiento de los cítricos (HLB)",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "peach",
+   "cropEs": "Melocotonero",
+   "kbSpecies": null,
+   "family": "Rosaceae",
+   "name": "Mancha bacteriana del melocotonero",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "peach",
+   "cropEs": "Melocotonero",
+   "kbSpecies": null,
+   "family": "Rosaceae",
+   "name": "Hoja de melocotonero sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "pepper",
+   "cropEs": "Pimiento",
+   "kbSpecies": "Capsicum annuum",
+   "family": "Solanaceae",
+   "name": "Mancha bacteriana del pimiento",
+   "healthy": false,
+   "kbProblem": "Mancha bacteriana del tomate y pimiento"
+  },
+  {
+   "crop": "pepper",
+   "cropEs": "Pimiento",
+   "kbSpecies": "Capsicum annuum",
+   "family": "Solanaceae",
+   "name": "Hoja de pimiento sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "potato",
+   "cropEs": "Papa",
+   "kbSpecies": "Solanum tuberosum",
+   "family": "Solanaceae",
+   "name": "Tizón temprano de la papa",
+   "healthy": false,
+   "kbProblem": "Tizón temprano"
+  },
+  {
+   "crop": "potato",
+   "cropEs": "Papa",
+   "kbSpecies": "Solanum tuberosum",
+   "family": "Solanaceae",
+   "name": "Tizón tardío de la papa",
+   "healthy": false,
+   "kbProblem": "Tizón tardío"
+  },
+  {
+   "crop": "potato",
+   "cropEs": "Papa",
+   "kbSpecies": "Solanum tuberosum",
+   "family": "Solanaceae",
+   "name": "Hoja de papa sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "raspberry",
+   "cropEs": "Frambueso",
+   "kbSpecies": null,
+   "family": "Rosaceae",
+   "name": "Hoja de frambueso sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "soybean",
+   "cropEs": "Soya",
+   "kbSpecies": null,
+   "family": "Fabaceae",
+   "name": "Hoja de soya sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "squash",
+   "cropEs": "Calabacín o calabaza",
+   "kbSpecies": "Cucurbita pepo",
+   "family": "Cucurbitaceae",
+   "name": "Oídio de la calabaza",
+   "healthy": false,
+   "kbProblem": "Oídio"
+  },
+  {
+   "crop": "strawberry",
+   "cropEs": "Fresa",
+   "kbSpecies": "Fragaria × ananassa",
+   "family": "Rosaceae",
+   "name": "Quemadura de la hoja de la fresa (Diplocarpon earlianum)",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "strawberry",
+   "cropEs": "Fresa",
+   "kbSpecies": "Fragaria × ananassa",
+   "family": "Rosaceae",
+   "name": "Hoja de fresa sana",
+   "healthy": true,
+   "kbProblem": null
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Mancha bacteriana del tomate",
+   "healthy": false,
+   "kbProblem": "Mancha bacteriana del tomate y pimiento"
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Tizón temprano del tomate",
+   "healthy": false,
+   "kbProblem": "Tizón temprano"
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Tizón tardío del tomate",
+   "healthy": false,
+   "kbProblem": "Tizón tardío"
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Moho de la hoja del tomate (Passalora fulva)",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Septoriosis del tomate (Septoria lycopersici)",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Araña roja en tomate",
+   "healthy": false,
+   "kbProblem": "Araña roja"
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Mancha diana del tomate (Corynespora cassiicola)",
+   "healthy": false,
+   "kbProblem": null
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Virus del rizado amarillo del tomate",
+   "healthy": false,
+   "kbProblem": "Virus del rizado amarillo del tomate"
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Virus del mosaico del tomate",
+   "healthy": false,
+   "kbProblem": "Virus del mosaico"
+  },
+  {
+   "crop": "tomato",
+   "cropEs": "Tomate",
+   "kbSpecies": "Solanum lycopersicum",
+   "family": "Solanaceae",
+   "name": "Hoja de tomate sana",
+   "healthy": true,
+   "kbProblem": null
+  }
+ ]
+}

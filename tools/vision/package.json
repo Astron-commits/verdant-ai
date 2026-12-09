@@ -1,0 +1,7 @@
+{
+  "name": "verdant-vision-tools",
+  "private": true,
+  "type": "module",
+  "description": "Herramientas para preparar los modelos de visión de VERDANT AI (no se usan en la página publicada).",
+  "dependencies": { "@huggingface/transformers": "4.3.2" }
+}

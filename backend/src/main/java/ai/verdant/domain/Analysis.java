@@ -35,7 +35,7 @@ public class Analysis {
     @Column(length = 64)
     private String imageHash;
 
-    /** Entrada del análisis (observación guiada + rasgos calculados de la imagen, sin imágenes) en JSON. */
+    /** Entrada del análisis (rasgos de color y hallazgos de los modelos de reconocimiento, sin imágenes) en JSON. */
     @Column(columnDefinition = "TEXT")
     private String inputJson;
 

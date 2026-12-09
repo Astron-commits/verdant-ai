@@ -18,7 +18,7 @@ import ai.verdant.support.TestImages;
 class ImageServiceTest {
 
     private final ImageService service = new ImageService(new VerdantProperties(null, null,
-            new VerdantProperties.Upload(1, 800, 30), null, null));
+            new VerdantProperties.Upload(1, 800, 30), null, null, null));
 
     private static MultipartFile file(String name, byte[] data) {
         return new MockMultipartFile("images", name, "image/jpeg", data);
