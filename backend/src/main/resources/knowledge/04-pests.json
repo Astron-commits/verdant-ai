@@ -1,0 +1,228 @@
+{
+ "pests": [
+  {
+   "commonName": "Pulgón verde del melocotonero",
+   "scientificName": "Myzus persicae",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Solanum tuberosum",
+    "Capsicum annuum",
+    "Lactuca sativa",
+    "Cucumis sativus",
+    "Rosa spp."
+   ],
+   "hostsNote": "Muy polífago (cientos de especies). Vector de numerosos virus.",
+   "symptoms": "Colonias de pequeños insectos verdes, amarillentos o rosados en brotes y envés; hojas enrolladas o deformadas; melaza pegajosa y negrilla (hongo negro) sobre ella; presencia de hormigas.",
+   "keywords": "insectos verdes, colonias, hojas enrolladas, melaza, pegajoso, negrilla, hormigas, brotes deformados",
+   "control": "Revisar brotes y envés con frecuencia; chorro de agua; favorecer enemigos naturales (mariquitas, crisopas, sírfidos, parasitoides); jabón potásico o aceites autorizados; evitar exceso de nitrógeno.",
+   "sources": [
+    "CABI",
+    "EPPO",
+    "UCIPM"
+   ]
+  },
+  {
+   "commonName": "Mosca blanca del tabaco",
+   "scientificName": "Bemisia tabaci",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Capsicum annuum",
+    "Cucumis sativus",
+    "Cucurbita pepo",
+    "Phaseolus vulgaris",
+    "Hibiscus rosa-sinensis"
+   ],
+   "hostsNote": "Muy polífaga; vector de begomovirus como el TYLCV.",
+   "symptoms": "Pequeños insectos blancos que vuelan al mover la planta; ninfas inmóviles en el envés; melaza y negrilla; amarillamiento y debilitamiento.",
+   "keywords": "insectos blancos, vuelan al mover, envés, melaza, negrilla, mosca blanca",
+   "control": "Trampas cromáticas amarillas, mallas, eliminación de malas hierbas, enemigos naturales (p. ej. Encarsia, Eretmocerus, Nesidiocoris), jabón potásico o aceites autorizados.",
+   "sources": [
+    "CABI",
+    "EPPO",
+    "UCIPM"
+   ]
+  },
+  {
+   "commonName": "Mosca blanca de los invernaderos",
+   "scientificName": "Trialeurodes vaporariorum",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Cucumis sativus",
+    "Phaseolus vulgaris",
+    "Fragaria × ananassa"
+   ],
+   "hostsNote": "Polífaga, frecuente en invernaderos y plantas de interior.",
+   "symptoms": "Adultos blancos en el envés, melaza, negrilla y amarillamiento de hojas.",
+   "keywords": "insectos blancos, envés, melaza, negrilla, mosca blanca",
+   "control": "Trampas amarillas, parasitoides (Encarsia formosa), ventilación, jabón potásico.",
+   "sources": [
+    "CABI",
+    "UCIPM"
+   ]
+  },
+  {
+   "commonName": "Araña roja (ácaro de dos manchas)",
+   "scientificName": "Tetranychus urticae",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Cucumis sativus",
+    "Phaseolus vulgaris",
+    "Fragaria × ananassa",
+    "Rosa spp.",
+    "Citrus × limon"
+   ],
+   "hostsNote": "Más de 1 000 especies hospedantes.",
+   "symptoms": "Punteado fino amarillento o plateado en el haz (moteado clorótico), hojas bronceadas que se secan; finas telarañas en el envés y entre hojas; ácaros diminutos visibles con lupa.",
+   "keywords": "punteado amarillo, moteado clorótico, telarañas, hojas bronceadas, puntos diminutos, aspecto plateado",
+   "control": "Aumentar la humedad ambiental, ducha del follaje, ácaros depredadores (Phytoseiulus persimilis, Neoseiulus californicus), jabón potásico o acaricidas autorizados; evitar polvo y estrés hídrico.",
+   "sources": [
+    "CABI",
+    "UCIPM",
+    "EPPO"
+   ]
+  },
+  {
+   "commonName": "Cochinilla algodonosa de los cítricos",
+   "scientificName": "Planococcus citri",
+   "affectedSpecies": [
+    "Citrus × limon",
+    "Coffea arabica",
+    "Ficus elastica",
+    "Phalaenopsis spp.",
+    "Monstera deliciosa"
+   ],
+   "hostsNote": "Cítricos y muchas plantas de interior.",
+   "symptoms": "Masas blancas algodonosas en axilas, nervios y envés; melaza, negrilla y debilitamiento.",
+   "keywords": "masas blancas algodonosas, algodón blanco, axilas, melaza, negrilla, cochinilla",
+   "control": "Retirar manualmente con un algodón con alcohol en plantas pequeñas, jabón potásico o aceite autorizado, depredadores (Cryptolaemus montrouzieri), control de hormigas.",
+   "sources": [
+    "CABI",
+    "UCIPM"
+   ]
+  },
+  {
+   "commonName": "Escamas o cochinillas de escudo",
+   "scientificName": "Coccoidea (familias Diaspididae y Coccidae)",
+   "affectedSpecies": [
+    "Citrus × limon",
+    "Ficus elastica",
+    "Persea americana",
+    "Rosa spp."
+   ],
+   "hostsNote": "Muy diversos árboles, arbustos y plantas de interior.",
+   "symptoms": "Pequeños escudos o bultos marrones, grises o blancos fijos en tallos y hojas; melaza, negrilla y amarillamiento.",
+   "keywords": "escudos, bultos marrones, costras en tallos, melaza, negrilla, escamas",
+   "control": "Raspado manual, aceite de parafina autorizado en momentos adecuados, enemigos naturales, poda de partes muy infestadas.",
+   "sources": [
+    "CABI",
+    "UCIPM"
+   ]
+  },
+  {
+   "commonName": "Trips occidental de las flores",
+   "scientificName": "Frankliniella occidentalis",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Capsicum annuum",
+    "Cucumis sativus",
+    "Fragaria × ananassa",
+    "Rosa spp."
+   ],
+   "hostsNote": "Muy polífago; vector de tospovirus (p. ej. TSWV).",
+   "symptoms": "Manchas plateadas o blanquecinas con pequeños puntos negros (excrementos) en hojas y pétalos; flores y frutos deformados.",
+   "keywords": "manchas plateadas, puntos negros, plateado, flores deformadas, trips",
+   "control": "Trampas adhesivas azules, depredadores (Orius, Amblyseius), eliminación de malas hierbas, mallas.",
+   "sources": [
+    "CABI",
+    "EPPO",
+    "UCIPM"
+   ]
+  },
+  {
+   "commonName": "Mosquitos del sustrato (sciáridos)",
+   "scientificName": "Bradysia spp.",
+   "affectedSpecies": [
+    "Epipremnum aureum",
+    "Monstera deliciosa",
+    "Ficus elastica",
+    "Ocimum basilicum"
+   ],
+   "hostsNote": "Plantas en maceta con sustrato húmedo.",
+   "symptoms": "Pequeñas moscas negras que vuelan alrededor de la maceta; larvas blancas con cabeza negra en el sustrato que dañan raíces de plántulas; asociado a exceso de riego.",
+   "keywords": "moscas pequeñas negras, mosquitos, sustrato húmedo, larvas en sustrato",
+   "control": "Dejar secar la capa superior del sustrato, trampas adhesivas amarillas, Bacillus thuringiensis var. israelensis o nematodos (Steinernema feltiae).",
+   "sources": [
+    "UCIPM",
+    "RHS"
+   ]
+  },
+  {
+   "commonName": "Minador de hojas",
+   "scientificName": "Liriomyza spp.",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Phaseolus vulgaris",
+    "Cucumis sativus",
+    "Lactuca sativa"
+   ],
+   "hostsNote": "Hortalizas y ornamentales.",
+   "symptoms": "Galerías serpenteantes blanquecinas dentro de la hoja; punteaduras de alimentación.",
+   "keywords": "galerías serpenteantes, minas, túneles en la hoja, líneas blancas sinuosas",
+   "control": "Retirar hojas minadas, trampas amarillas, parasitoides (Diglyphus isaea), mallas.",
+   "sources": [
+    "CABI",
+    "EPPO"
+   ]
+  },
+  {
+   "commonName": "Polilla del tomate",
+   "scientificName": "Tuta absoluta",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Solanum tuberosum"
+   ],
+   "hostsNote": "Principalmente tomate; también otras solanáceas.",
+   "symptoms": "Minas anchas y translúcidas (manchas) en hojas con excrementos oscuros dentro; galerías en tallos y orificios en frutos.",
+   "keywords": "minas anchas, manchas translúcidas, galerías, orificios en frutos, excrementos oscuros",
+   "control": "Trampas de feromonas, mallas, retirar partes afectadas, Bacillus thuringiensis, chinche depredadora Nesidiocoris tenuis.",
+   "sources": [
+    "EPPO",
+    "CABI"
+   ]
+  },
+  {
+   "commonName": "Escarabajo de la papa (dorífora)",
+   "scientificName": "Leptinotarsa decemlineata",
+   "affectedSpecies": [
+    "Solanum tuberosum",
+    "Solanum lycopersicum"
+   ],
+   "hostsNote": "Papa y otras solanáceas.",
+   "symptoms": "Defoliación intensa; adultos amarillos con diez rayas negras y larvas rojizas con puntos negros sobre las hojas.",
+   "keywords": "defoliación, escarabajo rayado, larvas rojas, hojas comidas",
+   "control": "Recogida manual, rotación, Bacillus thuringiensis var. tenebrionis donde esté autorizado.",
+   "sources": [
+    "EPPO",
+    "CABI"
+   ]
+  },
+  {
+   "commonName": "Babosas y caracoles",
+   "scientificName": "Gastropoda (p. ej., Deroceras reticulatum, Cornu aspersum)",
+   "affectedSpecies": [
+    "Lactuca sativa",
+    "Fragaria × ananassa",
+    "Phaseolus vulgaris",
+    "Ocimum basilicum"
+   ],
+   "hostsNote": "Hortalizas de hoja, plántulas y muchas ornamentales.",
+   "symptoms": "Agujeros irregulares grandes en hojas y frutos, rastros brillantes de baba seca; daño nocturno.",
+   "keywords": "agujeros irregulares, rastros brillantes, baba, hojas comidas, mordeduras",
+   "control": "Recogida nocturna, barreras, trampas, fomentar depredadores; cebos a base de fosfato férrico donde esté autorizado.",
+   "sources": [
+    "RHS",
+    "UCIPM"
+   ]
+  }
+ ]
+}

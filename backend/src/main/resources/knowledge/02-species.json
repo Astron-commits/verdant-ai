@@ -1,0 +1,430 @@
+{
+ "species": [
+  {
+   "scientificName": "Solanum lycopersicum",
+   "commonName": "Tomate",
+   "otherCommonNames": "jitomate",
+   "family": "Solanaceae",
+   "genus": "Solanum",
+   "description": "Planta herbácea anual en cultivo (perenne de vida corta en su origen), cultivada por sus frutos carnosos. Es uno de los cultivos hortícolas más importantes del mundo.",
+   "morphology": "Tallos erguidos o rastreros cubiertos de pelos glandulares de olor característico; crecimiento determinado o indeterminado.",
+   "leaves": "Hojas alternas, compuestas e imparipinnadas, con folíolos ovados de borde dentado o lobulado y superficie pubescente.",
+   "flowersFruits": "Flores amarillas en racimos (cimas), con pétalos reflejos; fruto en baya carnosa, roja, amarilla o naranja en la madurez.",
+   "distribution": "Originario del oeste de Sudamérica (región andina); domesticado en Mesoamérica y cultivado en todo el mundo.",
+   "growingConditions": "Pleno sol, temperaturas de 18–30 °C, suelo fértil y bien drenado, riego regular sin encharcar; sensible a heladas.",
+   "sources": [
+    "GBIF",
+    "POWO",
+    "USDA"
+   ]
+  },
+  {
+   "scientificName": "Solanum tuberosum",
+   "commonName": "Papa",
+   "otherCommonNames": "patata",
+   "family": "Solanaceae",
+   "genus": "Solanum",
+   "description": "Planta herbácea perenne cultivada como anual por sus tubérculos ricos en almidón.",
+   "morphology": "Tallos herbáceos, estolones subterráneos que forman tubérculos.",
+   "leaves": "Hojas compuestas imparipinnadas con folíolos de distinto tamaño intercalados.",
+   "flowersFruits": "Flores blancas, rosadas o violáceas con anteras amarillas; frutos en baya verde pequeña y tóxica.",
+   "distribution": "Originaria de los Andes de Sudamérica; cultivada en todo el mundo.",
+   "growingConditions": "Clima templado y fresco (15–20 °C), suelo suelto, profundo y bien drenado; aporcado de los tallos.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Capsicum annuum",
+   "commonName": "Pimiento",
+   "otherCommonNames": "chile, ají, morrón",
+   "family": "Solanaceae",
+   "genus": "Capsicum",
+   "description": "Planta herbácea o subarbustiva cultivada por sus frutos, dulces o picantes según la variedad.",
+   "morphology": "Tallos ramificados, a veces lignificados en la base.",
+   "leaves": "Hojas simples, alternas, ovadas a lanceoladas, de borde entero y color verde brillante.",
+   "flowersFruits": "Flores blancas solitarias o en pares; fruto en baya hueca de forma y color muy variables.",
+   "distribution": "Originario de México y Centroamérica; cultivado en todo el mundo.",
+   "growingConditions": "Pleno sol, temperaturas cálidas (20–30 °C), suelo rico y bien drenado, riego constante.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Cucumis sativus",
+   "commonName": "Pepino",
+   "otherCommonNames": "",
+   "family": "Cucurbitaceae",
+   "genus": "Cucumis",
+   "description": "Planta herbácea anual trepadora o rastrera cultivada por sus frutos.",
+   "morphology": "Tallos angulosos y ásperos con zarcillos simples.",
+   "leaves": "Hojas alternas, grandes, palmeadas con 3–5 lóbulos angulosos y superficie áspera.",
+   "flowersFruits": "Flores amarillas unisexuales; fruto en pepónide alargado, verde.",
+   "distribution": "Originario del sur de Asia (región del Himalaya); cultivado en todo el mundo.",
+   "growingConditions": "Calor (20–30 °C), mucha luz, humedad del suelo constante y buen drenaje.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Cucurbita pepo",
+   "commonName": "Calabacín",
+   "otherCommonNames": "calabaza, zapallo",
+   "family": "Cucurbitaceae",
+   "genus": "Cucurbita",
+   "description": "Planta anual herbácea de gran porte cultivada por sus frutos inmaduros (calabacín) o maduros (calabazas).",
+   "morphology": "Porte arbustivo o rastrero, tallos huecos y pilosos.",
+   "leaves": "Hojas grandes, palmeadas y lobuladas, ásperas, a menudo con manchas plateadas naturales.",
+   "flowersFruits": "Flores grandes amarillo-anaranjadas unisexuales; fruto en pepónide de forma variable.",
+   "distribution": "Originaria de Norteamérica y Mesoamérica; cultivada en todo el mundo.",
+   "growingConditions": "Pleno sol, suelo rico en materia orgánica, riego regular a la base para no mojar las hojas.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Phaseolus vulgaris",
+   "commonName": "Frijol",
+   "otherCommonNames": "judía, poroto, habichuela",
+   "family": "Fabaceae",
+   "genus": "Phaseolus",
+   "description": "Leguminosa anual cultivada por sus semillas y vainas; fija nitrógeno atmosférico mediante simbiosis con rizobios.",
+   "morphology": "Porte de mata (enano) o trepador (voluble).",
+   "leaves": "Hojas alternas trifoliadas con folíolos ovados acuminados.",
+   "flowersFruits": "Flores papilionáceas blancas, rosadas o violetas; fruto en legumbre (vaina).",
+   "distribution": "Originario de Mesoamérica y los Andes; cultivado en todo el mundo.",
+   "growingConditions": "Temperaturas de 18–27 °C, suelo bien drenado, sensible al encharcamiento y a las heladas.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Lactuca sativa",
+   "commonName": "Lechuga",
+   "otherCommonNames": "",
+   "family": "Asteraceae",
+   "genus": "Lactuca",
+   "description": "Hortaliza anual de hoja cultivada para consumo en fresco.",
+   "morphology": "Roseta basal de hojas que puede formar cogollo; al florecer emite un tallo floral alto.",
+   "leaves": "Hojas enteras o rizadas, tiernas, de verde claro a rojizo, con látex blanco.",
+   "flowersFruits": "Capítulos pequeños de flores amarillas; fruto en aquenio con vilano.",
+   "distribution": "Domesticada en la región mediterránea y Asia occidental; cultivada en todo el mundo.",
+   "growingConditions": "Clima fresco (15–20 °C), riego frecuente y ligero, sombra parcial en épocas cálidas.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Zea mays",
+   "commonName": "Maíz",
+   "otherCommonNames": "choclo, elote",
+   "family": "Poaceae",
+   "genus": "Zea",
+   "description": "Gramínea anual de gran porte, uno de los cereales más cultivados del mundo.",
+   "morphology": "Tallo (caña) erguido y macizo con nudos; raíces adventicias de anclaje.",
+   "leaves": "Hojas largas, lineares y lanceoladas, con nervio central marcado y vaina que abraza el tallo.",
+   "flowersFruits": "Inflorescencia masculina terminal (panoja) y femenina lateral (mazorca) con estigmas largos (barbas).",
+   "distribution": "Domesticado en el sur de México; cultivado en todo el mundo.",
+   "growingConditions": "Pleno sol, calor, suelo fértil y profundo, demanda alta de nitrógeno y agua en floración.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Fragaria × ananassa",
+   "commonName": "Fresa",
+   "otherCommonNames": "frutilla",
+   "family": "Rosaceae",
+   "genus": "Fragaria",
+   "description": "Planta herbácea perenne de bajo porte cultivada por su infrutescencia.",
+   "morphology": "Roseta con estolones rastreros que enraízan.",
+   "leaves": "Hojas trifoliadas, folíolos ovados con borde aserrado y pecíolo largo.",
+   "flowersFruits": "Flores blancas de cinco pétalos; el 'fruto' es un receptáculo carnoso rojo con aquenios en la superficie.",
+   "distribution": "Híbrido originado en Europa en el siglo XVIII a partir de especies americanas; cultivado en todo el mundo.",
+   "growingConditions": "Sol, suelo ligeramente ácido y bien drenado, acolchado para evitar contacto del fruto con el suelo.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Vitis vinifera",
+   "commonName": "Vid",
+   "otherCommonNames": "parra, uva",
+   "family": "Vitaceae",
+   "genus": "Vitis",
+   "description": "Liana leñosa caducifolia cultivada por sus bayas (uvas) para consumo y vinificación.",
+   "morphology": "Tallos sarmentosos con corteza que se desprende en tiras; zarcillos opuestos a las hojas.",
+   "leaves": "Hojas alternas, palmeado-lobuladas (3–5 lóbulos), borde dentado.",
+   "flowersFruits": "Flores pequeñas verdosas en racimos; fruto en baya agrupada en racimos.",
+   "distribution": "Originaria de la región mediterránea, Europa central y suroeste de Asia.",
+   "growingConditions": "Clima templado con veranos secos, pleno sol, suelo bien drenado; poda anual.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Malus domestica",
+   "commonName": "Manzano",
+   "otherCommonNames": "",
+   "family": "Rosaceae",
+   "genus": "Malus",
+   "description": "Árbol frutal caducifolio de tamaño medio.",
+   "morphology": "Árbol de copa redondeada, corteza grisácea.",
+   "leaves": "Hojas simples, alternas, ovadas, de borde aserrado y envés pubescente.",
+   "flowersFruits": "Flores blancas a rosadas en corimbos; fruto en pomo (manzana).",
+   "distribution": "Originario de Asia central (ancestro principal: Malus sieversii); cultivado en zonas templadas.",
+   "growingConditions": "Clima templado con horas de frío invernal, pleno sol, suelo profundo y bien drenado.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Citrus × limon",
+   "commonName": "Limonero",
+   "otherCommonNames": "limón",
+   "family": "Rutaceae",
+   "genus": "Citrus",
+   "description": "Árbol perennifolio pequeño cultivado por sus frutos ácidos.",
+   "morphology": "Ramas con espinas axilares; follaje denso.",
+   "leaves": "Hojas simples, alternas, elípticas, coriáceas, con glándulas de aceite aromático visibles a contraluz.",
+   "flowersFruits": "Flores blancas con tinte púrpura, muy aromáticas; fruto en hesperidio amarillo.",
+   "distribution": "Híbrido de origen asiático (probablemente noreste de la India y sur de China).",
+   "growingConditions": "Clima subtropical, sin heladas, pleno sol, riego regular y suelo bien drenado.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Persea americana",
+   "commonName": "Aguacate",
+   "otherCommonNames": "palta",
+   "family": "Lauraceae",
+   "genus": "Persea",
+   "description": "Árbol perennifolio cultivado por su fruto rico en grasas.",
+   "morphology": "Árbol de hasta 20 m, copa densa.",
+   "leaves": "Hojas simples, alternas, elípticas, coriáceas, verde oscuro, aromáticas al estrujarlas.",
+   "flowersFruits": "Flores pequeñas verde-amarillentas en panículas; fruto en baya con una semilla grande.",
+   "distribution": "Originario de Mesoamérica; cultivado en regiones tropicales y subtropicales.",
+   "growingConditions": "Sin heladas, suelo muy bien drenado (muy sensible al encharcamiento), riego regular.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Coffea arabica",
+   "commonName": "Cafeto",
+   "otherCommonNames": "café",
+   "family": "Rubiaceae",
+   "genus": "Coffea",
+   "description": "Arbusto perennifolio cultivado por sus semillas (granos de café).",
+   "morphology": "Arbusto de ramas horizontales opuestas.",
+   "leaves": "Hojas opuestas, elípticas, brillantes, verde oscuro, con borde ondulado.",
+   "flowersFruits": "Flores blancas aromáticas en las axilas; fruto en drupa roja (cereza) con dos semillas.",
+   "distribution": "Originario de las tierras altas de Etiopía y Sudán del Sur.",
+   "growingConditions": "Clima tropical de altura (15–24 °C), sombra parcial, suelo ácido rico en materia orgánica.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Rosa spp.",
+   "commonName": "Rosal",
+   "otherCommonNames": "rosa",
+   "family": "Rosaceae",
+   "genus": "Rosa",
+   "description": "Arbustos ornamentales del género Rosa, con miles de cultivares híbridos.",
+   "morphology": "Arbustos erguidos o trepadores con tallos armados de aguijones.",
+   "leaves": "Hojas alternas, imparipinnadas, con 5–7 folíolos aserrados y estípulas en la base.",
+   "flowersFruits": "Flores muy variables en color y número de pétalos; fruto en escaramujo.",
+   "distribution": "El género es nativo de regiones templadas del hemisferio norte; cultivado en todo el mundo.",
+   "growingConditions": "Pleno sol, buena ventilación, suelo fértil y drenado, riego a la base.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Ocimum basilicum",
+   "commonName": "Albahaca",
+   "otherCommonNames": "",
+   "family": "Lamiaceae",
+   "genus": "Ocimum",
+   "description": "Hierba aromática anual muy usada en gastronomía.",
+   "morphology": "Tallos de sección cuadrada, porte erguido y ramificado.",
+   "leaves": "Hojas opuestas, ovadas, brillantes y muy aromáticas.",
+   "flowersFruits": "Flores pequeñas blancas o lilas en espigas terminales; fruto en núculas.",
+   "distribution": "Originaria de las regiones tropicales de Asia y África.",
+   "growingConditions": "Calor, pleno sol o semisombra, suelo húmedo pero drenado; sensible al frío.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Mentha spicata",
+   "commonName": "Hierbabuena",
+   "otherCommonNames": "menta verde",
+   "family": "Lamiaceae",
+   "genus": "Mentha",
+   "description": "Hierba aromática perenne y rizomatosa.",
+   "morphology": "Tallos cuadrangulares, rizomas invasivos.",
+   "leaves": "Hojas opuestas, lanceoladas, aserradas, rugosas y aromáticas.",
+   "flowersFruits": "Flores pequeñas lilas o blancas en espigas terminales.",
+   "distribution": "Nativa de Europa y Asia; naturalizada en muchas regiones.",
+   "growingConditions": "Semisombra, suelo húmedo y fértil; conviene cultivar en maceta por su carácter invasor.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Lavandula angustifolia",
+   "commonName": "Lavanda",
+   "otherCommonNames": "espliego",
+   "family": "Lamiaceae",
+   "genus": "Lavandula",
+   "description": "Subarbusto aromático perenne.",
+   "morphology": "Mata compacta de tallos leñosos en la base.",
+   "leaves": "Hojas opuestas, lineares, estrechas, gris-verdosas y tomentosas.",
+   "flowersFruits": "Flores violetas en espigas largas sobre tallos sin hojas.",
+   "distribution": "Nativa del Mediterráneo occidental.",
+   "growingConditions": "Pleno sol, suelo pobre, calizo y muy bien drenado, riego escaso.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Monstera deliciosa",
+   "commonName": "Costilla de Adán",
+   "otherCommonNames": "monstera",
+   "family": "Araceae",
+   "genus": "Monstera",
+   "description": "Planta trepadora hemiepífita muy popular como planta de interior.",
+   "morphology": "Tallo grueso con raíces aéreas.",
+   "leaves": "Hojas grandes, cordiformes, coriáceas, con perforaciones y hendiduras (fenestraciones) en ejemplares maduros.",
+   "flowersFruits": "Inflorescencia en espádice crema rodeado de espata; fruto comestible solo maduro.",
+   "distribution": "Nativa de los bosques tropicales del sur de México a Panamá.",
+   "growingConditions": "Luz indirecta brillante, 18–27 °C, riego cuando la capa superior del sustrato se seca, humedad ambiental.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Epipremnum aureum",
+   "commonName": "Poto",
+   "otherCommonNames": "pothos",
+   "family": "Araceae",
+   "genus": "Epipremnum",
+   "description": "Planta trepadora perenne muy común en interiores.",
+   "morphology": "Tallos trepadores o colgantes con raíces aéreas.",
+   "leaves": "Hojas alternas, cordiformes, cerosas, verdes con jaspeado amarillo o blanco.",
+   "flowersFruits": "Rara vez florece en cultivo.",
+   "distribution": "Nativo de la isla de Moorea (Polinesia Francesa).",
+   "growingConditions": "Luz indirecta, tolera poca luz, riego moderado dejando secar el sustrato superficial.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Dracaena trifasciata",
+   "commonName": "Lengua de suegra",
+   "otherCommonNames": "sansevieria",
+   "family": "Asparagaceae",
+   "genus": "Dracaena",
+   "description": "Planta suculenta perenne y rizomatosa, muy tolerante; antes clasificada como Sansevieria trifasciata.",
+   "morphology": "Roseta de hojas erguidas que brotan de rizomas.",
+   "leaves": "Hojas rígidas, lanceoladas, carnosas, con bandas transversales verde oscuro y gris.",
+   "flowersFruits": "Flores blanco-verdosas fragantes en racimos, poco frecuentes.",
+   "distribution": "Nativa de África occidental tropical.",
+   "growingConditions": "Luz de baja a brillante, riego escaso (muy sensible al exceso de agua), sustrato muy drenante.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Aloe vera",
+   "commonName": "Sábila",
+   "otherCommonNames": "aloe",
+   "family": "Asphodelaceae",
+   "genus": "Aloe",
+   "description": "Planta suculenta perenne acaule.",
+   "morphology": "Roseta basal de hojas carnosas; produce hijuelos.",
+   "leaves": "Hojas lanceoladas, gruesas, verde grisáceo, con dientes en el borde y gel interior.",
+   "flowersFruits": "Flores tubulares amarillas en racimos sobre un escapo alto.",
+   "distribution": "Probablemente nativa de la península arábiga; cultivada en todo el mundo.",
+   "growingConditions": "Pleno sol o luz brillante, riego escaso, sustrato arenoso; sensible a heladas y encharcamiento.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Phalaenopsis spp.",
+   "commonName": "Orquídea mariposa",
+   "otherCommonNames": "falenopsis",
+   "family": "Orchidaceae",
+   "genus": "Phalaenopsis",
+   "description": "Orquídeas epífitas muy cultivadas como plantas de interior.",
+   "morphology": "Crecimiento monopodial con raíces aéreas plateadas que se vuelven verdes al mojarse.",
+   "leaves": "Hojas anchas, carnosas, elípticas, dispuestas en dos filas.",
+   "flowersFruits": "Flores planas, vistosas, en varas arqueadas, de colores variados.",
+   "distribution": "Nativas del sudeste asiático, norte de Australia e islas del Pacífico.",
+   "growingConditions": "Luz indirecta, 18–28 °C, sustrato de corteza, riego cuando las raíces están plateadas.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Hibiscus rosa-sinensis",
+   "commonName": "Hibisco",
+   "otherCommonNames": "cayena, rosa de China",
+   "family": "Malvaceae",
+   "genus": "Hibiscus",
+   "description": "Arbusto ornamental perennifolio de flores grandes.",
+   "morphology": "Arbusto ramificado de hasta 3–5 m.",
+   "leaves": "Hojas alternas, ovadas, brillantes, con borde dentado.",
+   "flowersFruits": "Flores grandes, solitarias, con columna estaminal prominente; colores rojo, rosa, amarillo o naranja.",
+   "distribution": "Cultivado desde antiguo en Asia tropical; origen silvestre incierto.",
+   "growingConditions": "Pleno sol, calor, riego abundante en verano, suelo fértil; sensible al frío.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  },
+  {
+   "scientificName": "Ficus elastica",
+   "commonName": "Gomero",
+   "otherCommonNames": "árbol del caucho",
+   "family": "Moraceae",
+   "genus": "Ficus",
+   "description": "Árbol perennifolio que en interiores se cultiva como planta ornamental.",
+   "morphology": "Tronco con látex blanco; estípula rojiza que protege la hoja nueva.",
+   "leaves": "Hojas grandes, elípticas, gruesas, coriáceas y brillantes.",
+   "flowersFruits": "Rara vez florece en interior (sicono).",
+   "distribution": "Nativo del noreste de la India, Nepal, Bután, Myanmar y sur de China a Indonesia.",
+   "growingConditions": "Luz brillante indirecta, riego moderado, evitar corrientes de aire frío.",
+   "sources": [
+    "GBIF",
+    "POWO"
+   ]
+  }
+ ]
+}

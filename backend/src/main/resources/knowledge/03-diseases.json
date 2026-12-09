@@ -1,0 +1,542 @@
+{
+ "diseases": [
+  {
+   "name": "Tizón temprano (alternariosis)",
+   "type": "HONGO",
+   "causalAgent": "Alternaria solani",
+   "symptoms": "Manchas foliares marrones a negras, circulares, con anillos concéntricos (aspecto de diana) y halo amarillo; comienzan en las hojas inferiores y avanzan hacia arriba. Puede causar defoliación y lesiones oscuras hundidas en tallos y en el extremo del fruto.",
+   "keywords": "manchas concéntricas, anillos concéntricos, diana, halo amarillo, hojas inferiores, manchas marrones, manchas negras, defoliación",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Solanum tuberosum"
+   ],
+   "hostsNote": "Solanáceas, principalmente tomate y papa.",
+   "favorableConditions": "Temperaturas cálidas (24–29 °C), alternancia de humedad y sequedad, hojas mojadas por rocío o riego por aspersión, plantas estresadas o envejecidas.",
+   "prevention": "Rotación de cultivos de 2–3 años sin solanáceas. Riego por goteo sin mojar el follaje. Retirar hojas basales y restos de cultivo infectados. Usar semillas sanas y variedades tolerantes. Acolchado para evitar salpicaduras de suelo.",
+   "treatment": "Eliminar y destruir las hojas afectadas. Mejorar la ventilación. Si la presión es alta, aplicar fungicidas autorizados (por ejemplo, a base de cobre u otros registrados para el cultivo) siguiendo la etiqueta y la normativa local.",
+   "sources": [
+    "CABI",
+    "EPPO",
+    "UCIPM",
+    "APS"
+   ]
+  },
+  {
+   "name": "Tizón tardío (mildiu de la papa y el tomate)",
+   "type": "HONGO",
+   "causalAgent": "Phytophthora infestans (oomiceto)",
+   "symptoms": "Manchas grandes, irregulares, de aspecto aceitoso o húmedo, verde oscuro a marrón, que se extienden rápidamente; en el envés y con humedad aparece un moho blanquecino en el borde de la lesión. Lesiones marrones en tallos; frutos con manchas marrones firmes y grasientas. Puede destruir la planta en pocos días.",
+   "keywords": "manchas aceitosas, aspecto húmedo, moho blanco envés, manchas grandes irregulares, avance rápido, lesiones tallo, necrosis rápida",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Solanum tuberosum"
+   ],
+   "hostsNote": "Papa y tomate, también otras solanáceas.",
+   "favorableConditions": "Tiempo fresco (10–25 °C) y muy húmedo, lluvias o nieblas persistentes, hojas mojadas durante muchas horas.",
+   "prevention": "Variedades resistentes, tubérculos-semilla certificados, eliminar plantas espontáneas y montones de descarte, buena aireación, evitar riego por aspersión.",
+   "treatment": "Arrancar y destruir (no compostar) las plantas muy afectadas. Es una enfermedad de rápida diseminación: consultar al servicio de sanidad vegetal local. Los fungicidas preventivos autorizados deben aplicarse antes de la infección, según etiqueta.",
+   "sources": [
+    "CABI",
+    "EPPO",
+    "APS",
+    "FAO"
+   ]
+  },
+  {
+   "name": "Oídio (mildiu polvoroso)",
+   "type": "HONGO",
+   "causalAgent": "Hongos del orden Erysiphales (p. ej., Podosphaera xanthii, Erysiphe necator, Podosphaera pannosa)",
+   "symptoms": "Polvo blanco o grisáceo, harinoso, sobre el haz de las hojas, brotes y a veces flores y frutos, que puede retirarse con el dedo. Las hojas afectadas amarillean, se deforman, se secan y caen.",
+   "keywords": "polvo blanco, recubrimiento blanco, harinoso, manchas blancas, polvo grisáceo, micelio blanco",
+   "affectedSpecies": [
+    "Cucumis sativus",
+    "Cucurbita pepo",
+    "Vitis vinifera",
+    "Rosa spp.",
+    "Malus domestica",
+    "Fragaria × ananassa"
+   ],
+   "hostsNote": "Muy amplio: cucurbitáceas, vid, rosal, manzano, fresa y muchas ornamentales (cada especie de hongo tiene sus hospedantes).",
+   "favorableConditions": "Humedad ambiental alta con hojas secas, temperaturas templadas (20–27 °C), poca ventilación y sombra, exceso de nitrógeno.",
+   "prevention": "Buena ventilación y exposición al sol, evitar exceso de abonado nitrogenado, variedades resistentes, eliminar partes afectadas al inicio.",
+   "treatment": "Retirar hojas muy afectadas. Tratamientos autorizados como azufre (no aplicar con calor intenso), bicarbonato de potasio o fungicidas registrados, siguiendo la etiqueta.",
+   "sources": [
+    "CABI",
+    "UCIPM",
+    "APS",
+    "RHS"
+   ]
+  },
+  {
+   "name": "Mildiu de la vid",
+   "type": "HONGO",
+   "causalAgent": "Plasmopara viticola (oomiceto)",
+   "symptoms": "Manchas amarillentas translúcidas en el haz ('manchas de aceite') y pelusilla blanca en el envés bajo esas manchas; luego necrosis marrón. Racimos jóvenes con pelusa blanca que se secan y arrugan.",
+   "keywords": "manchas de aceite, mancha aceitosa amarilla, pelusa blanca envés, vellosidad blanca, racimos secos",
+   "affectedSpecies": [
+    "Vitis vinifera"
+   ],
+   "hostsNote": "Vid (Vitis spp.).",
+   "favorableConditions": "Lluvias primaverales, temperaturas superiores a 10 °C y follaje mojado (regla clásica 10-10-24).",
+   "prevention": "Poda que favorezca la aireación, eliminar brotes bajos, manejo del suelo para evitar salpicaduras, seguimiento de avisos fitosanitarios.",
+   "treatment": "Tratamientos preventivos autorizados (p. ej., productos cúpricos u otros registrados) según avisos de la estación de avisos local y la etiqueta.",
+   "sources": [
+    "CABI",
+    "EPPO",
+    "APS"
+   ]
+  },
+  {
+   "name": "Mancha negra del rosal",
+   "type": "HONGO",
+   "causalAgent": "Diplocarpon rosae",
+   "symptoms": "Manchas negras o púrpura oscuro, circulares, de borde difuso o fimbriado (con filamentos radiales) en el haz; el tejido alrededor amarillea y la hoja cae prematuramente.",
+   "keywords": "manchas negras, borde fimbriado, borde difuso, amarillamiento alrededor, caída de hojas, defoliación",
+   "affectedSpecies": [
+    "Rosa spp."
+   ],
+   "hostsNote": "Rosales (Rosa spp.).",
+   "favorableConditions": "Hojas mojadas durante 7 horas o más, tiempo cálido y húmedo, salpicaduras de agua.",
+   "prevention": "Regar a la base, variedades resistentes, recoger y eliminar las hojas caídas, poda de aireación.",
+   "treatment": "Eliminar hojas afectadas y caídas. Fungicidas autorizados para rosal según etiqueta si la enfermedad es recurrente.",
+   "sources": [
+    "RHS",
+    "UCIPM",
+    "APS"
+   ]
+  },
+  {
+   "name": "Moho gris (podredumbre gris)",
+   "type": "HONGO",
+   "causalAgent": "Botrytis cinerea",
+   "symptoms": "Podredumbre blanda marrón en flores, frutos, hojas o tallos, cubierta por un moho gris pulverulento (esporas) muy característico. Afecta sobre todo a tejidos dañados o senescentes.",
+   "keywords": "moho gris, podredumbre blanda, moho pulverulento, frutos podridos, flores podridas, pelusa gris",
+   "affectedSpecies": [
+    "Fragaria × ananassa",
+    "Vitis vinifera",
+    "Solanum lycopersicum",
+    "Lactuca sativa",
+    "Rosa spp."
+   ],
+   "hostsNote": "Más de 200 especies vegetales.",
+   "favorableConditions": "Humedad relativa alta (>90 %), temperaturas frescas (15–23 °C), poca ventilación, heridas.",
+   "prevention": "Ventilación, espaciamiento adecuado, evitar heridas, retirar restos florales y frutos dañados, no regar por aspersión al final del día.",
+   "treatment": "Retirar y destruir las partes afectadas con cuidado de no dispersar esporas. Reducir la humedad. Fungicidas autorizados solo si es necesario, según etiqueta.",
+   "sources": [
+    "CABI",
+    "APS",
+    "UCIPM"
+   ]
+  },
+  {
+   "name": "Roya del cafeto",
+   "type": "HONGO",
+   "causalAgent": "Hemileia vastatrix",
+   "symptoms": "Manchas amarillo-anaranjadas en el haz y polvo anaranjado (pústulas de esporas) en el envés; las manchas se vuelven necróticas y causan caída de hojas.",
+   "keywords": "polvo anaranjado, pústulas naranjas, manchas amarillas envés, roya, caída de hojas",
+   "affectedSpecies": [
+    "Coffea arabica"
+   ],
+   "hostsNote": "Cafeto (Coffea spp.).",
+   "favorableConditions": "Lluvia y temperaturas de 21–25 °C, alta densidad de plantas, plantas con mucha carga de fruto o mal nutridas.",
+   "prevention": "Variedades resistentes, nutrición equilibrada, manejo de sombra y densidad, seguimiento periódico.",
+   "treatment": "Fungicidas autorizados (cúpricos o sistémicos registrados) según recomendación técnica local.",
+   "sources": [
+    "CABI",
+    "FAO",
+    "APS"
+   ]
+  },
+  {
+   "name": "Roya (general)",
+   "type": "HONGO",
+   "causalAgent": "Hongos del orden Pucciniales",
+   "symptoms": "Pústulas pequeñas, pulverulentas, de color naranja, óxido, marrón o amarillo, normalmente en el envés de las hojas, con manchas cloróticas en el haz.",
+   "keywords": "pústulas, polvo naranja, color óxido, roya, pústulas marrones",
+   "affectedSpecies": [
+    "Rosa spp.",
+    "Phaseolus vulgaris",
+    "Zea mays",
+    "Mentha spicata"
+   ],
+   "hostsNote": "Muy diversos; cada roya tiene hospedantes específicos.",
+   "favorableConditions": "Hojas húmedas y temperaturas templadas.",
+   "prevention": "Ventilación, regar sin mojar hojas, eliminar hojas infectadas, variedades resistentes.",
+   "treatment": "Retirar hojas afectadas; fungicidas autorizados para el cultivo según etiqueta.",
+   "sources": [
+    "APS",
+    "RHS",
+    "CABI"
+   ]
+  },
+  {
+   "name": "Sarna del manzano",
+   "type": "HONGO",
+   "causalAgent": "Venturia inaequalis",
+   "symptoms": "Manchas verde oliva a negras, aterciopeladas, en hojas y frutos; los frutos presentan costras corchosas y pueden agrietarse.",
+   "keywords": "manchas oliva, manchas aterciopeladas, costras, frutos agrietados, sarna",
+   "affectedSpecies": [
+    "Malus domestica"
+   ],
+   "hostsNote": "Manzano y otras especies de Malus.",
+   "favorableConditions": "Primaveras lluviosas y frescas; las esporas se liberan desde las hojas caídas del año anterior.",
+   "prevention": "Recoger o triturar las hojas caídas en otoño, variedades resistentes, poda de aireación.",
+   "treatment": "Fungicidas preventivos autorizados en los periodos de riesgo, según avisos locales.",
+   "sources": [
+    "CABI",
+    "APS",
+    "UCIPM"
+   ]
+  },
+  {
+   "name": "Antracnosis",
+   "type": "HONGO",
+   "causalAgent": "Colletotrichum spp.",
+   "symptoms": "Manchas hundidas, oscuras, a veces con masas de esporas rosadas o anaranjadas en el centro; afecta hojas, tallos y sobre todo frutos (aguacate, frutos de pimiento, frijol).",
+   "keywords": "manchas hundidas, lesiones hundidas, esporas rosadas, frutos con manchas oscuras, antracnosis",
+   "affectedSpecies": [
+    "Persea americana",
+    "Capsicum annuum",
+    "Phaseolus vulgaris",
+    "Fragaria × ananassa"
+   ],
+   "hostsNote": "Muy amplio rango de hospedantes.",
+   "favorableConditions": "Tiempo cálido y húmedo, lluvia, salpicaduras de agua.",
+   "prevention": "Semillas sanas, eliminar restos infectados, evitar riego por aspersión, cosechar a tiempo.",
+   "treatment": "Retirar partes infectadas; fungicidas autorizados según cultivo y etiqueta.",
+   "sources": [
+    "CABI",
+    "APS"
+   ]
+  },
+  {
+   "name": "Marchitez por Fusarium",
+   "type": "HONGO",
+   "causalAgent": "Fusarium oxysporum (formas especiales, p. ej. f. sp. lycopersici)",
+   "symptoms": "Amarillamiento y marchitez que suele empezar en las hojas inferiores y en un solo lado de la planta o de la hoja; al cortar el tallo, los vasos aparecen marrones. La planta no se recupera con el riego.",
+   "keywords": "marchitez, marchitamiento, amarillamiento unilateral, un lado, vasos marrones, no se recupera, hojas inferiores amarillas",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Cucumis sativus",
+    "Phaseolus vulgaris"
+   ],
+   "hostsNote": "Muchas especies; cada forma especial afecta hospedantes concretos.",
+   "favorableConditions": "Suelos cálidos (27–28 °C), suelos ligeros y ácidos; el hongo persiste años en el suelo.",
+   "prevention": "Variedades o portainjertos resistentes, rotación larga, solarización del suelo, sustratos limpios.",
+   "treatment": "No existe cura para plantas afectadas: retirarlas con su raíz. Desinfectar herramientas. Consultar a un técnico para confirmar en laboratorio.",
+   "sources": [
+    "CABI",
+    "APS",
+    "EPPO"
+   ]
+  },
+  {
+   "name": "Pudrición de raíz por exceso de humedad",
+   "type": "HONGO",
+   "causalAgent": "Pythium spp., Phytophthora spp. (oomicetos) favorecidos por encharcamiento",
+   "symptoms": "Marchitez a pesar de que el sustrato está húmedo, hojas amarillas o marrones, crecimiento detenido; raíces marrones, blandas y que se desprenden; a veces base del tallo oscura y blanda.",
+   "keywords": "marchitez con sustrato húmedo, raíces marrones, raíces blandas, base del tallo oscura, pudrición, olor desagradable",
+   "affectedSpecies": [
+    "Persea americana",
+    "Epipremnum aureum",
+    "Monstera deliciosa",
+    "Dracaena trifasciata",
+    "Aloe vera",
+    "Phalaenopsis spp."
+   ],
+   "hostsNote": "Muy amplio, especialmente plantas en maceta y cultivos en suelos mal drenados.",
+   "favorableConditions": "Riego excesivo, sustrato compacto o sin drenaje, macetas sin agujeros, bajas temperaturas con suelo mojado.",
+   "prevention": "Sustrato drenante, macetas con agujeros, regar solo cuando el sustrato lo requiera, evitar platos con agua estancada.",
+   "treatment": "Sacar la planta, retirar raíces podridas con herramienta desinfectada, trasplantar a sustrato nuevo y drenante, reducir el riego. En cultivos, consultar a un técnico.",
+   "sources": [
+    "APS",
+    "UCIPM",
+    "RHS"
+   ]
+  },
+  {
+   "name": "Mancha bacteriana del tomate y pimiento",
+   "type": "BACTERIA",
+   "causalAgent": "Xanthomonas spp. (X. vesicatoria, X. euvesicatoria, X. perforans, X. gardneri)",
+   "symptoms": "Manchas pequeñas (1–3 mm), oscuras, de aspecto húmedo o grasiento, a veces con halo amarillo; el centro puede caerse. En frutos, pústulas pequeñas rugosas o costrosas.",
+   "keywords": "manchas pequeñas oscuras, aspecto grasiento, aspecto húmedo, halo amarillo, costras en frutos, perforaciones",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Capsicum annuum"
+   ],
+   "hostsNote": "Tomate y pimiento.",
+   "favorableConditions": "Tiempo cálido (24–30 °C) y lluvioso, riego por aspersión, heridas.",
+   "prevention": "Semillas y plántulas sanas certificadas, rotación, evitar trabajar con plantas mojadas, riego por goteo.",
+   "treatment": "Retirar plantas o partes muy afectadas. Los productos cúpricos autorizados pueden reducir la diseminación; seguir etiqueta y normativa.",
+   "sources": [
+    "CABI",
+    "EPPO",
+    "APS"
+   ]
+  },
+  {
+   "name": "Fuego bacteriano",
+   "type": "BACTERIA",
+   "causalAgent": "Erwinia amylovora",
+   "symptoms": "Flores y brotes que se marchitan y ennegrecen como quemados; el extremo del brote se curva en forma de cayado de pastor; exudados lechosos o ámbar; chancros en ramas.",
+   "keywords": "brotes quemados, aspecto quemado, cayado, punta curvada, ennegrecimiento, exudado",
+   "affectedSpecies": [
+    "Malus domestica"
+   ],
+   "hostsNote": "Rosáceas pomáceas: manzano, peral, membrillero, níspero y ornamentales.",
+   "favorableConditions": "Tiempo cálido y húmedo durante la floración, granizo y heridas.",
+   "prevention": "Variedades poco sensibles, evitar exceso de nitrógeno, inspección regular. En muchos países es plaga regulada: notificar a la autoridad fitosanitaria.",
+   "treatment": "Podar las partes afectadas al menos 30–60 cm por debajo de los síntomas, desinfectando la herramienta entre cortes. Consultar a la autoridad fitosanitaria local.",
+   "sources": [
+    "EPPO",
+    "CABI",
+    "APS",
+    "IPPC"
+   ]
+  },
+  {
+   "name": "Cancro de los cítricos",
+   "type": "BACTERIA",
+   "causalAgent": "Xanthomonas citri subsp. citri",
+   "symptoms": "Lesiones elevadas, corchosas, de color pardo, rodeadas de halo amarillo y aspecto húmedo, en hojas, ramas y frutos.",
+   "keywords": "lesiones corchosas, lesiones elevadas, halo amarillo, costras en frutos, cancro",
+   "affectedSpecies": [
+    "Citrus × limon"
+   ],
+   "hostsNote": "Cítricos (Citrus spp.).",
+   "favorableConditions": "Lluvias con viento, temperaturas cálidas, heridas causadas por insectos (minador).",
+   "prevention": "Material vegetal certificado, cortavientos, control del minador de los cítricos. Plaga cuarentenaria en muchas regiones.",
+   "treatment": "Eliminar partes afectadas; tratamientos cúpricos autorizados. Notificar a la autoridad fitosanitaria si la región está libre de la enfermedad.",
+   "sources": [
+    "EPPO",
+    "CABI",
+    "IPPC"
+   ]
+  },
+  {
+   "name": "Virus del mosaico (Tobamovirus: TMV/ToMV/ToBRFV)",
+   "type": "VIRUS",
+   "causalAgent": "Tobamovirus (virus del mosaico del tabaco, del tomate y del rugoso del tomate)",
+   "symptoms": "Mosaico de zonas verde claro y oscuro en las hojas, hojas deformadas, rizadas o filiformes, crecimiento reducido; frutos con manchas o maduración irregular.",
+   "keywords": "mosaico, moteado, verde claro y oscuro, hojas deformadas, hojas rizadas, abullonado, maduración irregular",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Capsicum annuum"
+   ],
+   "hostsNote": "Solanáceas (tomate, pimiento, tabaco).",
+   "favorableConditions": "Transmisión mecánica muy eficaz (manos, herramientas, ropa); el virus es muy estable.",
+   "prevention": "Semillas certificadas, lavarse las manos y desinfectar herramientas, variedades resistentes, eliminar plantas sospechosas.",
+   "treatment": "No hay tratamiento curativo para virus: retirar y destruir las plantas afectadas y extremar la higiene. Confirmación por análisis de laboratorio.",
+   "sources": [
+    "EPPO",
+    "APS",
+    "CABI"
+   ]
+  },
+  {
+   "name": "Virus del rizado amarillo del tomate (TYLCV)",
+   "type": "VIRUS",
+   "causalAgent": "Begomovirus TYLCV, transmitido por mosca blanca (Bemisia tabaci)",
+   "symptoms": "Hojas jóvenes pequeñas, enrolladas hacia arriba (forma de cuchara) con bordes amarillos; plantas enanas y con pocas flores o frutos.",
+   "keywords": "hojas enrolladas hacia arriba, bordes amarillos, enanismo, hojas en cuchara, rizado amarillo",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Phaseolus vulgaris",
+    "Capsicum annuum"
+   ],
+   "hostsNote": "Tomate principalmente; también frijol y pimiento.",
+   "favorableConditions": "Poblaciones altas de mosca blanca, climas cálidos.",
+   "prevention": "Control de mosca blanca, mallas anti-insectos, plántulas sanas, variedades tolerantes, eliminar malas hierbas hospedantes.",
+   "treatment": "No tiene cura: arrancar plantas afectadas y controlar el vector (mosca blanca).",
+   "sources": [
+    "EPPO",
+    "CABI",
+    "APS"
+   ]
+  },
+  {
+   "name": "Virus del mosaico del pepino (CMV)",
+   "type": "VIRUS",
+   "causalAgent": "Cucumovirus CMV, transmitido por pulgones",
+   "symptoms": "Mosaico amarillo-verde, hojas pequeñas, deformadas o con aspecto de helecho, enanismo y frutos deformados o moteados.",
+   "keywords": "mosaico amarillo, moteado, hojas pequeñas, deformación, enanismo, frutos moteados",
+   "affectedSpecies": [
+    "Cucumis sativus",
+    "Cucurbita pepo",
+    "Capsicum annuum",
+    "Solanum lycopersicum",
+    "Lactuca sativa"
+   ],
+   "hostsNote": "Más de 1 000 especies vegetales.",
+   "favorableConditions": "Presencia de pulgones, malas hierbas hospedantes.",
+   "prevention": "Control de pulgones, mallas, eliminación de malas hierbas, variedades tolerantes.",
+   "treatment": "No hay tratamiento curativo; retirar plantas afectadas y controlar los pulgones.",
+   "sources": [
+    "CABI",
+    "APS",
+    "EPPO"
+   ]
+  },
+  {
+   "name": "Deficiencia de nitrógeno",
+   "type": "DEFICIENCIA_NUTRICIONAL",
+   "causalAgent": "Falta de nitrógeno disponible",
+   "symptoms": "Amarillamiento uniforme (clorosis general) que comienza en las hojas más viejas (inferiores) y avanza hacia arriba; crecimiento lento y plantas pálidas.",
+   "keywords": "amarillamiento uniforme, clorosis general, hojas viejas amarillas, hojas inferiores amarillas, palidez, crecimiento lento",
+   "affectedSpecies": [],
+   "hostsNote": "Cualquier especie.",
+   "favorableConditions": "Suelos pobres o lavados por lluvia/riego, macetas con sustrato agotado, materia orgánica sin descomponer.",
+   "prevention": "Abonado equilibrado según la especie, compost maduro, cultivo de leguminosas en rotación.",
+   "treatment": "Aplicar un fertilizante con nitrógeno en la dosis recomendada; en macetas, renovar el sustrato. Descartar antes problemas de riego o raíces, que causan síntomas parecidos.",
+   "sources": [
+    "FAO",
+    "PSU",
+    "UCIPM"
+   ]
+  },
+  {
+   "name": "Clorosis férrica (deficiencia de hierro)",
+   "type": "DEFICIENCIA_NUTRICIONAL",
+   "causalAgent": "Falta de hierro disponible, frecuente en suelos alcalinos o calizos",
+   "symptoms": "Amarillamiento entre los nervios (clorosis intervenal) en las hojas jóvenes, mientras los nervios permanecen verdes; en casos graves la hoja se vuelve casi blanca.",
+   "keywords": "clorosis intervenal, nervios verdes, hojas jóvenes amarillas, amarillo entre nervios, hojas nuevas pálidas",
+   "affectedSpecies": [
+    "Citrus × limon",
+    "Rosa spp.",
+    "Fragaria × ananassa",
+    "Persea americana"
+   ],
+   "hostsNote": "Especialmente plantas acidófilas y cítricos.",
+   "favorableConditions": "pH alto (suelo calizo), exceso de riego, suelos fríos y compactados.",
+   "prevention": "Elegir especies adaptadas al pH del suelo, sustrato ácido para acidófilas, evitar encharcamiento.",
+   "treatment": "Aplicar quelatos de hierro adecuados al pH (p. ej., EDDHA en suelos muy alcalinos) y corregir el riego.",
+   "sources": [
+    "FAO",
+    "PSU",
+    "UCIPM"
+   ]
+  },
+  {
+   "name": "Deficiencia de magnesio",
+   "type": "DEFICIENCIA_NUTRICIONAL",
+   "causalAgent": "Falta de magnesio disponible",
+   "symptoms": "Clorosis intervenal en las hojas viejas (inferiores), a veces con tonos rojizos o bronceados, mientras los nervios se mantienen verdes.",
+   "keywords": "clorosis intervenal hojas viejas, nervios verdes hojas inferiores, tonos rojizos, bronceado",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Vitis vinifera",
+    "Citrus × limon"
+   ],
+   "hostsNote": "Cualquier especie, frecuente en tomate y vid.",
+   "favorableConditions": "Suelos ácidos y arenosos, exceso de potasio, lluvias intensas.",
+   "prevention": "Abonado equilibrado, evitar excesos de potasio.",
+   "treatment": "Aportar magnesio (p. ej., sulfato de magnesio) en la dosis recomendada.",
+   "sources": [
+    "FAO",
+    "PSU"
+   ]
+  },
+  {
+   "name": "Pudrición apical (blossom end rot)",
+   "type": "DEFICIENCIA_NUTRICIONAL",
+   "causalAgent": "Déficit localizado de calcio en el fruto, asociado a riego irregular",
+   "symptoms": "Mancha oscura, hundida y seca en el extremo del fruto opuesto al pedúnculo; el resto del fruto parece sano.",
+   "keywords": "mancha en el extremo del fruto, pudrición apical, extremo negro, culo negro, mancha hundida fruto",
+   "affectedSpecies": [
+    "Solanum lycopersicum",
+    "Capsicum annuum",
+    "Cucurbita pepo"
+   ],
+   "hostsNote": "Tomate, pimiento, calabacín, sandía.",
+   "favorableConditions": "Riego irregular (alternancia de sequía y exceso), calor, exceso de nitrógeno o sales.",
+   "prevention": "Riego regular y constante, acolchado para conservar humedad, abonado equilibrado.",
+   "treatment": "Retirar frutos afectados y regularizar el riego. Normalmente no se debe a falta de calcio en el suelo sino a su transporte.",
+   "sources": [
+    "UCIPM",
+    "PSU",
+    "APS"
+   ]
+  },
+  {
+   "name": "Quemadura solar (escaldado)",
+   "type": "ESTRES_AMBIENTAL",
+   "causalAgent": "Exceso de radiación o cambio brusco a pleno sol",
+   "symptoms": "Manchas blanquecinas, beige o marrones, secas y papiráceas en las zonas más expuestas al sol de hojas o frutos; aparecen de forma repentina y no se extienden después.",
+   "keywords": "manchas blanquecinas, manchas secas, papiráceas, zonas expuestas, quemadura, decoloración blanca",
+   "affectedSpecies": [],
+   "hostsNote": "Cualquier especie; frecuente en plantas de interior movidas al exterior.",
+   "favorableConditions": "Traslado brusco a pleno sol, olas de calor, gotas de agua sobre hojas con sol intenso, poda excesiva.",
+   "prevention": "Aclimatar gradualmente las plantas al sol, sombreado en olas de calor, regar a primera o última hora.",
+   "treatment": "Retirar solo las hojas muy dañadas; reubicar la planta en un lugar con la luz adecuada. El tejido dañado no se recupera.",
+   "sources": [
+    "RHS",
+    "UCIPM"
+   ]
+  },
+  {
+   "name": "Daño por frío o helada",
+   "type": "ESTRES_AMBIENTAL",
+   "causalAgent": "Temperaturas bajas por debajo de la tolerancia de la especie",
+   "symptoms": "Hojas con zonas oscuras, translúcidas o de aspecto acuoso que luego se vuelven negras o marrones y blandas, sobre todo en brotes jóvenes y partes expuestas.",
+   "keywords": "zonas oscuras, aspecto acuoso, hojas ennegrecidas, brotes negros, translúcido, daño por frío",
+   "affectedSpecies": [],
+   "hostsNote": "Especialmente especies tropicales y subtropicales.",
+   "favorableConditions": "Noches frías, heladas, corrientes de aire frío, ventanas en invierno.",
+   "prevention": "Proteger con mantas térmicas, alejar plantas de interior de ventanas frías, cultivar especies adaptadas al clima.",
+   "treatment": "No podar inmediatamente: esperar a que pase el riesgo de heladas y luego retirar las partes muertas.",
+   "sources": [
+    "RHS",
+    "UCIPM"
+   ]
+  },
+  {
+   "name": "Estrés hídrico por falta de riego",
+   "type": "RIEGO",
+   "causalAgent": "Déficit de agua en el suelo o sustrato",
+   "symptoms": "Hojas lacias o marchitas que se recuperan al regar; bordes y puntas secas y crujientes; hojas que se enrollan; sustrato seco y separado de la maceta.",
+   "keywords": "marchitez se recupera al regar, hojas lacias, puntas secas, bordes secos, crujientes, sustrato seco, hojas enrolladas",
+   "affectedSpecies": [],
+   "hostsNote": "Cualquier especie.",
+   "favorableConditions": "Calor, viento, macetas pequeñas, sustratos que repelen el agua cuando se secan del todo.",
+   "prevention": "Riego regular adaptado a la especie y la estación, acolchado, macetas de tamaño adecuado.",
+   "treatment": "Regar en profundidad hasta que el agua drene; si el cepellón está muy seco, sumergir la maceta 15–30 minutos.",
+   "sources": [
+    "RHS",
+    "UCIPM",
+    "PSU"
+   ]
+  },
+  {
+   "name": "Exceso de riego (asfixia radicular)",
+   "type": "RIEGO",
+   "causalAgent": "Encharcamiento del sustrato que impide la respiración de las raíces",
+   "symptoms": "Hojas amarillas y blandas, a menudo empezando por las inferiores, marchitez con sustrato húmedo, puntas marrones, aparición de mosquitos del sustrato o moho en la superficie; en suculentas, hojas translúcidas y blandas.",
+   "keywords": "sustrato húmedo, hojas amarillas blandas, marchitez con suelo mojado, encharcamiento, hojas translúcidas, moho en sustrato, mosquitos",
+   "affectedSpecies": [],
+   "hostsNote": "Cualquier especie; especialmente plantas de interior y suculentas.",
+   "favorableConditions": "Riego frecuente sin comprobar el sustrato, macetas sin drenaje, poca luz.",
+   "prevention": "Regar solo cuando la capa superior del sustrato esté seca (según la especie), usar macetas con drenaje.",
+   "treatment": "Suspender el riego hasta que el sustrato se seque; si persiste, revisar raíces y trasplantar a sustrato nuevo.",
+   "sources": [
+    "RHS",
+    "UCIPM"
+   ]
+  },
+  {
+   "name": "Daño mecánico o físico",
+   "type": "DANO_FISICO",
+   "causalAgent": "Golpes, roturas, granizo, viento, roces o herramientas",
+   "symptoms": "Desgarros, cortes, perforaciones irregulares, tallos quebrados o zonas aplastadas con bordes limpios o secos; no avanzan con el tiempo ni presentan moho o halo.",
+   "keywords": "desgarros, cortes, roturas, tallos quebrados, perforaciones irregulares, granizo, golpes, rasgaduras",
+   "affectedSpecies": [],
+   "hostsNote": "Cualquier especie.",
+   "favorableConditions": "Viento fuerte, granizo, manipulación, mascotas, tráfico de personas.",
+   "prevention": "Tutorado, protección frente a viento y granizo, ubicar la planta en zonas sin roces.",
+   "treatment": "Podar limpiamente las partes rotas con herramienta desinfectada para evitar infecciones secundarias.",
+   "sources": [
+    "RHS",
+    "UCIPM"
+   ]
+  }
+ ]
+}

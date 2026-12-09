@@ -1,0 +1,12 @@
+# Backend
+backend/target/
+backend/*.db
+backend/verdant-data.db
+# Frontend
+frontend/node_modules/
+frontend/dist/
+# Entorno
+.env
+*.log
+.idea/
+.vscode/
