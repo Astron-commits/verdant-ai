@@ -1,4 +1,7 @@
-export function About() {
+import { PhotoBand } from './PhotoBand';
+import { HOJAS_ROJIZAS } from './photos';
+
+export function About({ onOpenBase }: { onOpenBase: () => void }) {
   return (
     <section id="acerca" className="section about">
       <div className="container about-inner">
@@ -14,6 +17,12 @@ export function About() {
           <div><strong>Análisis transparente</strong><span>Sin inteligencia artificial externa: cada resultado se explica con la ficha botánica y la fuente de la que procede.</span></div>
           <div><strong>Educación ambiental</strong><span>Lenguaje claro para que cualquiera cuide mejor sus plantas.</span></div>
         </div>
+        <PhotoBand photo={HOJAS_ROJIZAS} eyebrow="Y después del informe" title="Observar es el primer paso para cuidar" reverse dark>
+          <p>Descarga tu informe en PDF, aplica las recomendaciones y vuelve a observar tu planta en unos días: comparar
+            fotos te ayudará a saber si mejora.</p>
+          <p>¿Quieres aprender más? En la <a href="#base" onClick={(e) => { e.preventDefault(); onOpenBase(); }}>Base botánica</a> encontrarás especies, enfermedades, plagas y
+            las fuentes de cada ficha.</p>
+        </PhotoBand>
         <p className="motto">«El conocimiento es libre. La naturaleza nos une.»</p>
       </div>
     </section>

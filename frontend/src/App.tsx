@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, errorBody } from './api/client';
 import type { AnalysisResult, ApiErrorBody, Observation, PlatformStatus } from './types';
+import { PhotoBand } from './components/PhotoBand';
+import { MARGARITAS } from './components/photos';
 import { Header, type View } from './components/Header';
 import { Hero } from './components/Hero';
 import { UploadSection } from './components/UploadSection';
@@ -67,6 +69,19 @@ export default function App() {
           <>
             <Hero onAnalyze={() => scrollTo('observa')} />
             <UploadSection status={status} busy={busy} error={error} resetKey={resetKey} onSubmit={submit} />
+            <section className="section band-section" aria-label="Qué verás después de PLANTEAR">
+              <div className="container">
+                <PhotoBand photo={MARGARITAS} eyebrow="Después de PLANTEAR" title="Resultados honestos, paso a paso">
+                  <p>VERDANT compara lo que observaste con su base botánica y te dice con claridad qué tan segura es cada conclusión:</p>
+                  <ul className="band-list">
+                    <li><strong>Identificación</strong> confirmada, probable o incierta, con los rasgos que coinciden.</li>
+                    <li><strong>Salud de la planta</strong> y los síntomas que indicaste o que se notan en la foto.</li>
+                    <li><strong>Problemas sospechados</strong> y recomendaciones con su fuente.</li>
+                  </ul>
+                  <p className="band-note">Cuantos más rasgos marques (hoja, flor, fruto), más preciso será el resultado.</p>
+                </PhotoBand>
+              </div>
+            </section>
             {result && (
               <section className="section results" ref={resultsRef} id="resultados">
                 <div className="container">
@@ -78,7 +93,7 @@ export default function App() {
                 </div>
               </section>
             )}
-            <About />
+            <About onOpenBase={() => navigate('base')} />
           </>
         ) : (
           <KnowledgeBase />
