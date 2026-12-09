@@ -10,6 +10,8 @@
 - Navegador (Chrome, escritorio 1366 px y móvil 390 px) sobre la compilación estática y sobre la versión con servidor: subir fotos → PLANTEAR → análisis automático (unos 4 s con los modelos ya en caché) → 6 tarjetas → informe rápido → informe completo → PDF descargado (1–2 páginas), sin errores de consola y sin ninguna pregunta de síntomas.
 - Casos comprobados: margaritas (Leucanthemum maximum, probable 94 %, fuera de la base), hoja de manzano con sarna (manzano probable + sarna sospechada con tratamiento de la ficha), hojas de papa con tizón temprano (sospechado), foto de una persona (fotos insuficientes) y hoja de papa de campo que los modelos no reconocen (estado indeterminado, sin diagnóstico inventado).
 
+- **Publicado y comprobado en la web real** (https://astron-commits.github.io/verdant-ai/, 9 de diciembre de 2026, 10:00 hora de Lima): manzano con sarna (escritorio), margaritas + dalia (móvil, incierta entre dos especies), foto de una persona (fotos insuficientes) y hoja de papa con tizón temprano (móvil). En los cuatro casos: sin preguntas de síntomas, análisis automático, 6 tarjetas, informe rápido, informe completo y PDF descargado (1–2 páginas), sin errores en la consola.
+
 ## 3. Límites conocidos
 - Precisión medida: Pl@ntNet es fiable con plantas completas y flores; MobileCLIP identifica especies por la hoja en ~10 % de los casos; el modelo de hojas, en fotos de campo (PlantDoc), solo pasó los filtros en 39 de 108 fotos y acertó el cultivo en 24 de ellas. El tomate no está en PlantCLEF.
 - La primera visita a la web descarga unos 53 MB de modelos (después quedan en caché).
